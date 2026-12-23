@@ -1,21 +1,33 @@
 import json
 
-from runguard.comparison.models import ComparisonResult
+from runguard.comparison.models import ComparisonResult, ConfigComparisonEvidence
+from runguard.policies import Decision
 from runguard.statistics.models import (
     EffectSize,
     InsufficientEvidence,
     PairedEvidence,
 )
 
-# The JSON layout follows PairedEvidence and may change until M4 introduces
-# schema versioning (trade-off D7).
+# The JSON layout follows PairedEvidence and Decision and is not versioned, so it
+# may change (trade-off D7).
 JSON_FORMAT = "runguard.paired-evidence"
 JSON_STABILITY = "experimental"
 
 
-def render_text(comparison: ComparisonResult, evidence: PairedEvidence) -> str:
-    """Render the comparison summary followed by evidence-only statistics."""
+def render_text(
+    comparison: ComparisonResult,
+    evidence: PairedEvidence,
+    decision: Decision,
+    configs: ConfigComparisonEvidence,
+) -> str:
+    """Render the verdict, then the comparison and evidence it is based on."""
+    policy = decision.policy
     lines = [
+        f"{decision.verdict.value.upper()}: {decision.reason}",
+        "",
+        f"Policy: at least {policy.min_seeds} seeds, "
+        f"allowed regression {policy.max_regression:g}",
+        _config_line(configs),
         f"Comparison: {comparison.baseline_variant} → {comparison.candidate_variant}",
         f"Metric: {comparison.metric}",
         f"Value source: {comparison.value_source}",
@@ -48,14 +60,30 @@ def render_text(comparison: ComparisonResult, evidence: PairedEvidence) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_json(evidence: PairedEvidence) -> str:
-    """Render evidence as experimental JSON with an explicit stability marker."""
+def render_json(evidence: PairedEvidence, decision: Decision) -> str:
+    """Render the decision and evidence as JSON marked experimental."""
     document = {
         "format": JSON_FORMAT,
         "stability": JSON_STABILITY,
+        "decision": decision.model_dump(mode="json"),
         "evidence": evidence.model_dump(mode="json"),
     }
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+
+
+def _config_line(configs: ConfigComparisonEvidence) -> str:
+    unrecorded = [pair.seed for pair in configs.pairs if not pair.config_recorded]
+    if len(unrecorded) == len(configs.pairs):
+        return "Config differences: not checked, the runs record no config"
+
+    line = "Config differences: "
+    if configs.differing_keys:
+        line += f"{', '.join(configs.differing_keys)} (declared as intended)"
+    else:
+        line += "none"
+    if unrecorded:
+        line += f"; not checked for seeds {unrecorded}, which record no config"
+    return line
 
 
 def _bootstrap_line(evidence: PairedEvidence) -> str:

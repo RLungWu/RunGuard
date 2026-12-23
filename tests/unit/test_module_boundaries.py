@@ -12,6 +12,7 @@ ALLOWED_INTERNAL = {
     "domain": {"domain"},
     "comparison": {"domain", "comparison"},
     "statistics": {"domain", "comparison", "statistics"},
+    "policies": {"domain", "comparison", "statistics", "policies"},
 }
 # Packages the runtime must never import (tracking SDKs, test-only references).
 FORBIDDEN_EXTERNAL = {"wandb", "mlflow", "numpy", "scipy"}

@@ -120,11 +120,18 @@ class ConfigDifference(BaseModel):
 
 
 class PairConfigDifferences(BaseModel):
+    """Config differences for one pair.
+
+    `config_recorded` is false when neither run records any config, so that
+    "no differences" is not confused with "nothing to compare".
+    """
+
     model_config = ConfigDict(strict=True, extra="forbid")
 
     seed: int
     baseline_run_id: str = Field(min_length=1)
     candidate_run_id: str = Field(min_length=1)
+    config_recorded: bool
     differences: list[ConfigDifference]
 
 

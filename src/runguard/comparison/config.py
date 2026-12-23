@@ -36,6 +36,7 @@ def compare_run_configs(
                 seed=pair.seed,
                 baseline_run_id=pair.baseline_run_id,
                 candidate_run_id=pair.candidate_run_id,
+                config_recorded=bool(baseline.config.values or candidate.config.values),
                 differences=_differences(baseline, candidate),
             )
         )

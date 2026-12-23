@@ -1,10 +1,19 @@
 import argparse
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from runguard.cli.output import render_json, render_text
+from runguard.comparison.config import compare_run_configs
 from runguard.comparison.models import CheckpointPolicy, MetricDirection, ValueSource
-from runguard.comparison.paired import ComparisonError, compare_group
+from runguard.comparison.paired import compare_group
+from runguard.policies import (
+    Policy,
+    Verdict,
+    check_config_differences,
+    evaluate,
+    load_policy,
+)
 from runguard.sources.local_json import load_local_json
 from runguard.statistics.evidence import build_paired_evidence
 
@@ -19,7 +28,9 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     compare_parser = subparsers.add_parser(
         "compare",
-        help="Compare paired experiment runs.",
+        help="Compare paired experiment runs and decide Pass, Warn, or Fail.",
+        description="Compare paired experiment runs and decide Pass, Warn, or Fail.",
+        epilog="Exit codes: 0 for PASS or WARN, 1 for FAIL, 2 for invalid input.",
     )
     compare_parser.add_argument("--input", required=True)
     compare_parser.add_argument("--baseline", required=True)
@@ -37,8 +48,23 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     compare_parser.add_argument(
         "--pair-by",
-        required=True,
         choices=["seed"],
+        default="seed",
+        help="How to pair baseline and candidate runs (default: seed).",
+    )
+    compare_parser.add_argument(
+        "--policy",
+        help="TOML file with decision thresholds (default: built-in thresholds).",
+    )
+    compare_parser.add_argument(
+        "--allow-config-diff",
+        action="append",
+        default=[],
+        metavar="KEY",
+        help=(
+            "Config key that is meant to differ, such as the change being tested. "
+            "Repeatable; any other difference is an error."
+        ),
     )
     compare_parser.add_argument(
         "--direction",
@@ -89,6 +115,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     if args.command == "compare":
         try:
+            policy = Policy() if args.policy is None else load_policy(Path(args.policy))
             input_path = Path(args.input)
             group = load_local_json(
                 input_path,
@@ -108,19 +135,28 @@ def main(argv: Sequence[str] | None = None) -> None:
                     else CheckpointPolicy(args.checkpoint)
                 ),
             )
+            configs = compare_run_configs(group, result)
+            check_config_differences(
+                configs,
+                [*policy.allowed_config_differences, *args.allow_config_diff],
+            )
             evidence = build_paired_evidence(
                 result,
                 random_seed=args.random_seed,
                 confidence_level=args.confidence_level,
                 resamples=args.resamples,
             )
-        except (ComparisonError, ValueError) as error:
+            decision = evaluate(evidence, policy)
+        except (OSError, ValueError) as error:
             compare_parser.error(str(error))
 
         if args.format == "json":
-            print(render_json(evidence), end="")
+            print(render_json(evidence, decision), end="")
         else:
-            print(render_text(result, evidence), end="")
+            print(render_text(result, evidence, decision, configs), end="")
+
+        if decision.verdict is Verdict.FAIL:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

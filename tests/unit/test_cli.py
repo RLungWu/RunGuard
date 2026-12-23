@@ -28,12 +28,19 @@ def test_cli_main_output(capsys) -> None:
             "val_f1",
             "--pair-by",
             "seed",
+            "--allow-config-diff",
+            "learning_rate",
         ]
     )
 
     captured = capsys.readouterr()
 
     assert captured.out == (
+        "WARN: average +0.02, 1/1 seeds improved, but 1 seed is not enough "
+        "evidence (policy requires 10)\n"
+        "\n"
+        "Policy: at least 10 seeds, allowed regression 0\n"
+        "Config differences: learning_rate (declared as intended)\n"
         "Comparison: baseline → candidate\n"
         "Metric: val_f1\n"
         "Value source: summary\n"
@@ -117,7 +124,7 @@ def test_cli_reports_lower_is_better_improvement(capsys) -> None:
 
     captured = capsys.readouterr()
 
-    assert captured.out.startswith(
+    assert (
         "Comparison: baseline → candidate\n"
         "Metric: val_loss\n"
         "Value source: summary\n"
@@ -126,7 +133,7 @@ def test_cli_reports_lower_is_better_improvement(capsys) -> None:
         "Mean paired difference: -0.050000\n"
         "Median paired difference: -0.050000\n"
         "Positive pairs: 1/1 (100.00%)\n"
-    )
+    ) in captured.out
     # The raw difference is negative, but the direction-aware improvement is not.
     assert "Mean improvement: +0.050000\n" in captured.out
 
@@ -142,8 +149,8 @@ def _compare_args(path: Path, metric: str, *extra: str) -> list[str]:
         "candidate",
         "--metric",
         metric,
-        "--pair-by",
-        "seed",
+        "--allow-config-diff",
+        "augmentation",
         *extra,
     ]
 
@@ -162,18 +169,21 @@ def test_cli_reports_bootstrap_parameters_and_influence(capsys) -> None:
 
 
 def test_cli_selects_checkpoint_and_shows_steps(capsys) -> None:
-    main(
-        _compare_args(
-            CHECKPOINT_FIXTURE,
-            "val_loss",
-            "--direction",
-            "lower-is-better",
-            "--value-source",
-            "history",
-            "--checkpoint",
-            "final",
+    with pytest.raises(SystemExit) as error:
+        main(
+            _compare_args(
+                CHECKPOINT_FIXTURE,
+                "val_loss",
+                "--direction",
+                "lower-is-better",
+                "--value-source",
+                "history",
+                "--checkpoint",
+                "final",
+            )
         )
-    )
+
+    assert error.value.code == 1
 
     out = capsys.readouterr().out
 
@@ -243,5 +253,60 @@ def test_cli_json_output_is_marked_experimental(capsys) -> None:
     assert {(p["baseline_step"], p["candidate_step"]) for p in evidence["pairs"]} == {
         (30, 20)
     }
+    assert document["decision"]["verdict"] == "pass"
+    assert document["decision"]["policy"]["min_seeds"] == 10
+    # The decision stays separate; the evidence itself draws no conclusion.
     conclusion_fields = {"decision", "severity", "verdict", "finding"}
-    assert not (set(document) | set(evidence)) & conclusion_fields
+    assert not set(evidence) & conclusion_fields
+
+
+def test_cli_leads_with_verdict_and_intended_config_difference(capsys) -> None:
+    main(_compare_args(STABLE_FIXTURE, "val_f1"))
+
+    out = capsys.readouterr().out
+
+    assert out.startswith("PASS: average +0.0101, 10/10 seeds improved; 95% interval [")
+    assert "Config differences: augmentation (declared as intended)\n" in out
+
+
+def test_cli_applies_policy_file(capsys, tmp_path: Path) -> None:
+    policy = tmp_path / "policy.toml"
+    policy.write_text("min_seeds = 20\nmax_regression = 0.005\n")
+
+    main(_compare_args(STABLE_FIXTURE, "val_f1", "--policy", str(policy)))
+
+    out = capsys.readouterr().out
+    assert out.startswith("WARN: ")
+    assert "(policy requires 20)" in out
+    assert "Policy: at least 20 seeds, allowed regression 0.005\n" in out
+
+
+def test_cli_rejects_undeclared_config_difference(capsys) -> None:
+    path = BENCHMARKS_DIR / "incompatible-config.json"
+    with pytest.raises(SystemExit) as error:
+        main(_compare_args(path, "val_f1"))
+
+    captured = capsys.readouterr()
+    assert error.value.code == 2
+    assert captured.out == ""
+    assert (
+        "undeclared keys: dataset ('imagenet-v1' → 'imagenet-v2' at seed 1, "
+        "10/10 pairs)" in captured.err
+    )
+
+
+def test_cli_says_when_config_cannot_be_checked(capsys) -> None:
+    main(_compare_args(FIXTURES_DIR / "stable-improvement.json", "val_f1"))
+
+    out = capsys.readouterr().out
+    assert "Config differences: not checked, the runs record no config\n" in out
+
+
+@pytest.mark.parametrize("option", ["--input", "--policy"])
+def test_cli_reports_missing_file_as_invalid_input(capsys, option: str) -> None:
+    # Exit code 1 is reserved for FAIL, so a missing file must not use it.
+    with pytest.raises(SystemExit) as error:
+        main(_compare_args(STABLE_FIXTURE, "val_f1", option, "does-not-exist"))
+
+    assert error.value.code == 2
+    assert "does-not-exist" in capsys.readouterr().err
