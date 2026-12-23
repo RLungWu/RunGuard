@@ -2,7 +2,41 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-24
+
+### Added
+
+- `runguard compare` starts with a PASS, WARN, or FAIL verdict and a
+  one-sentence reason. FAIL exits with status 1; invalid input exits with 2.
+- TOML policy files (`--policy`) with `min_seeds`, `max_regression`, and
+  `allowed_config_differences`. Fewer than `min_seeds` pairs (default 10) can
+  never PASS.
+- `--allow-config-diff KEY` to declare the config change being tested.
+- A ten-seed example on the public UCI digits data in `examples/digits`.
+- A simulation of the false-pass rate behind the default `min_seeds`.
+
+### Changed
+
+- Config differences between paired runs are now errors unless declared.
+- `--pair-by` is optional and defaults to `seed`.
+- The experimental JSON output has a separate `decision` object.
+- `PairConfigDifferences` records whether the pair has any config at all.
+- The roadmap after M3 is reduced to `v0.1` and a conditional `v0.2`.
+
+### Fixed
+
+- A missing input file is reported as invalid input (status 2) instead of a
+  traceback with status 1.
+
+### Known Limitations
+
+- One metric per command, local JSON only, and pairing by seed only.
+- The percentile interval is too narrow for small samples, most of all when a
+  rare seed collapses; see ADR-0005 for simulated rates.
+
 ## [0.0.4] - 2026-10-30
+
+This version was prepared but never tagged; its changes ship with 0.1.0.
 
 ### Added
 

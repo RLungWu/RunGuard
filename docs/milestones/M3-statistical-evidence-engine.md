@@ -6,8 +6,9 @@ Active — release candidate for `v0.0.4`.
 
 All planned implementation slices are delivered and every success criterion is
 met locally (see [Success Criteria Audit](#success-criteria-audit)). M3 becomes
-Completed only after the branch passes CI, is merged to `main`, and `v0.0.4`
-is tagged. Trade-offs are tracked in the
+Completed only after the branch passes CI, is merged to `main`, and released.
+`v0.0.4` was never tagged: pull request 32 was merged into
+`feat/effect-size-evidence` instead of `main`, so M3 ships with `v0.1.0`. Trade-offs are tracked in the
 [trade-off register](../architecture/tradeoffs-and-tech-choices.md).
 
 ## Goal

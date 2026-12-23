@@ -1,6 +1,6 @@
 # 技術選型與 Trade-off 紀錄
 
-最近更新：2026-10-30（M3 進行中，目標 `v0.0.4`）
+最近更新：2026-12-24（`v0.1.0` release candidate）
 
 本文件是輕量的決策登記簿：記錄**需要拍板的 trade-off**、最後的決議與落實位置，
 以及**已定案的技術選型**與其代價。它不取代 ADR 與 milestone 規格：
@@ -31,6 +31,7 @@ D1–D10 於 2026-10-30 依建議定案。D11 為 CLI 整合時的實作決策�
 | D9 | 版本號對齊 | 已定案 | `pyproject.toml` |
 | D10 | ADR 編號漂移 | 已定案 | `ROADMAP.md`；ADR-0002／0003 待補寫 |
 | D11 | `compare` 是否預設輸出 evidence | 已實作（可調整） | `cli/main.py` |
+| D12 | v0.1 判定規則與設定檔格式 | 已定案，已實作 | [ADR-0005](../adr/ADR-0005-decision-policy.md) |
 
 ### D1. Checkpoint 值如何進入比較流程
 
@@ -169,6 +170,14 @@ D1–D10 於 2026-10-30 依建議定案。D11 為 CLI 整合時的實作決策�
   `--random-seed` 預設 `0`，並且每次都印在 interval 旁與 JSON 中，維持「明確記錄 seed」
   的契約；API 層的 `random_seed` 仍是必填參數。
 - **落實**：`cli/main.py`；M2 的摘要行保持原樣，evidence 附加在後。
+
+### D12. v0.1 判定規則與設定檔格式
+
+- **背景**：原 ROADMAP 的 M4–M10 由精簡的 v0.1 計畫取代；上文 D4–D7 提到的
+  「M4 findings／M5 policy」以 v0.1 的 `policies/` 為準，未納入者不再排程。
+- **決議**：設定檔用 TOML（標準庫 `tomllib`，不為 YAML 增加依賴）；`min_seeds`
+  預設 10；FAIL 看平均值，PASS 看整個信賴區間；未宣告的 config 差異直接報錯。
+- **落實**：ADR-0005、`src/runguard/policies/`。
 
 ---
 

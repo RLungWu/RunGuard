@@ -1,29 +1,30 @@
 # RunGuard：專案管理與 Agent 工作指南
 
-適用於整個 repository。最近盤點：2026-10-30。
+適用於整個 repository。最近盤點：2026-12-24。
 
 本文件提供開發入口、目前進度與必須遵守的契約。詳細設計與歷史決策留在
 milestone 規格及 ADR；功能或進度改變時，請同步更新本文件。
 
 ## 1. 專案定位與當前焦點
 
-RunGuard 比較機器學習實驗的 baseline 與 candidate，透過多個 seed 的配對分析，
-提供可重現、可追溯的回歸測試證據。長期目標是將證據轉為可配置的 release decision。
+RunGuard 比較機器學習實驗的 baseline 與 candidate：一行指令回答「這次改動能不能信」，
+輸出 PASS／WARN／FAIL 與一句理由。證據不足時必須明說，不能給 PASS。
 
-產品方向：資料載入 → canonical model → 可比較性驗證 → seed 配對 → 統計證據
-→ findings → policy → Pass / Warn / Fail。此流程尚未全部實作。
+流程：資料載入 → canonical model → seed 配對 → config 差異檢查 → 統計證據 → policy
+→ Pass / Warn / Fail。
 
-**目前焦點：M3 — Statistical Evidence Engine，`v0.0.4` release candidate。**
-M2 規格標示 Completed；M3 為 Active（release candidate）：實作 slice 與 success criteria
-已在本機完成並稽核，但須等 CI 通過、merge 到 `main` 並打 `v0.0.4` tag 後才可標為 Completed。
+**目前焦點：`v0.1.0` release candidate。** 判定、門檻、防呆、範例與 README 已在本機完成；
+剩 CI、merge 到 `main` 與 `v0.1.0` tag。原 M4–M10 已由精簡計畫取代（見 `ROADMAP.md`）。
+v0.1 之後先用在真實論文實驗，確認有用才做 v0.2（W&B）。
+**不做**：MLflow、HTML 報告、儀表板、LLM 解說、自動找原因。
 
 | 階段 | 已有能力 | 邊界與剩餘工作 |
 | --- | --- | --- |
 | M0 基礎設施 | Python package、CLI、pytest、Ruff、mypy、pre-commit、GitHub Actions CI | `minimal.py` 為早期流程，新能力沿 canonical 路徑開發 |
 | M1 Canonical model | Pydantic v2 strict models、三種本機 JSON 格式、驗證與 round-trip 測試；changelog 有 `0.0.2` 條目 | 不包含遠端來源、schema migration 或 artifact storage |
 | M2 本機配對比較 | seed 配對、metric direction、平均、中位數、positive-pair rate、run provenance；changelog 有 `0.0.3` 條目 | M2 交付時只讀 summary、文字輸出；M3 已擴充選值與 evidence 輸出 |
-| M3 統計證據 | bootstrap 參數／結果模型、`bootstrap_mean`、paired `d_z`、positive-pair evidence、mean-vs-median、leave-one-pair-out sensitivity、summary／final／best 選值、multi-metric conflict evidence、config 差異 evidence、`build_paired_evidence`、benchmark 與 SciPy reference 測試 | Checkpoint 選值已在 API（`compare_group` 的 `value_source`／`checkpoint_policy`）；十組 seed benchmark 與 CLI evidence 輸出已完成；release gate 只剩 CI、merge 與 tag |
-| 後續里程碑 | 規劃記於 `ROADMAP.md` | findings、release policies、W&B／MLflow adapters 尚未實作 |
+| M3 統計證據 | bootstrap、paired `d_z`、positive-pair、mean-vs-median、leave-one-pair-out、summary／final／best 選值、multi-metric 與 config 差異 evidence | `v0.0.4` 從未打 tag，PR 32 也未合併到 `main`；隨 `v0.1.0` 一起發布 |
+| v0.1 判定 | `policies/`、TOML policy、exit code、`--allow-config-diff`、`examples/digits` | 一次只比一個 metric；只讀本機 JSON |
 
 ## 2. 開工與交付流程
 
@@ -45,6 +46,8 @@ Agent 新建分支預設使用 `codex/<change>`；commit 採 Conventional Commit
 
 | 要確認的內容 | 文件 |
 | --- | --- |
+| v0.1 範圍與驗收 | [v0.1 規格](docs/milestones/v0.1-decision.md) |
+| 判定規則 | [ADR-0005](docs/adr/ADR-0005-decision-policy.md) |
 | M3 契約、驗收與未決問題 | [M3 規格](docs/milestones/M3-statistical-evidence-engine.md) |
 | Canonical model 的設計與回顧 | [M1 規格](docs/milestones/M1-canonical-experiment-model.md) |
 | 本機配對比較的交付範圍 | [M2 規格](docs/milestones/M2-local-paired-comparison.md) |
@@ -75,6 +78,10 @@ src/runguard/
   statistics/sensitivity.py leave-one-pair-out sensitivity
   statistics/multi_metric.py primary／secondary metric conflict evidence
   statistics/evidence.py    由 ComparisonResult 建立 PairedEvidence
+  policies/models.py        Policy、Decision、Verdict
+  policies/loading.py       TOML policy 載入
+  policies/config_check.py  拒絕未宣告的 config 差異
+  policies/evaluate.py      Pass / Warn / Fail 規則
   cli/main.py               argparse 入口與模組組合
   cli/output.py             evidence 的文字與 experimental JSON 輸出
 tests/
@@ -82,6 +89,8 @@ tests/
   integration/              compare CLI 端到端測試與 M3 benchmark scenarios
   fixtures/                 有效、無效與合成實驗資料
   fixtures/benchmarks/      十組 seed benchmark fixtures、generator 與設計說明
+examples/digits/            公開資料集的多 seed 範例與已提交的 runs
+benchmarks/                 `min_seeds` 預設值的誤判率模擬
 docs/
   milestones/               詳細範圍、驗收、決策與回顧
   adr/                      架構決策
@@ -94,7 +103,8 @@ docs/
 - `comparison` 與 `statistics` 不直接依賴 source adapter、W&B 或 MLflow SDK。
 - CLI 負責組合資料來源與分析；計算邏輯留在分析模組。
 - 新功能優先擴充 canonical 路徑，避免回頭擴充 `comparison/minimal.py`。
-- `findings/`、`policies/` 目前只有空目錄，遠端 adapters 尚未建立，不能假定相關 API 已存在。
+- `policies` 只依賴 domain、comparison、statistics；`statistics` 的 evidence 本身不下結論。
+- `findings/` 只有空目錄，遠端 adapters 尚未建立，不能假定相關 API 已存在。
 
 ## 5. 已交付能力與資料契約
 
@@ -159,7 +169,8 @@ Aggregate 保留 group、variants、metric、direction、value source，以及 r
 - 兩邊 seed 集合不同，或沒有可配對的 run。
 
 不可默默丟棄 unpaired runs、補零、覆蓋重複資料或改變分母。
-Seed 配對不代表已驗證 dataset、code revision 與 config 的可比較性。
+`compare_group()` 的 seed 配對不代表已驗證可比較性；CLI 另以 `policies/config_check.py`
+拒絕未宣告的 config 差異。Dataset 與 code revision 只有記錄在 config 時才檢查得到。
 
 CLI 支援 `--input-format {m0,nested,canonical}`、`--group-id`、兩個 variant、
 metric、`--pair-by seed` 與兩種 direction。文字輸出包含 value source、direction、
@@ -168,11 +179,10 @@ pair 數、raw difference 的平均／中位數與 positive-pair rate。M3 起�
 `--confidence-level`、`--resamples` 與 experimental `--format json`。
 Checkpoint selection、統計 evidence、incomplete-pair 模式與 release policies 均未包含於 M2。
 
-## 6. M3 實作契約與待辦
+## 6. 統計證據與判定契約
 
 M3 輸出統計證據及限制，不產生 severity、因果結論或 Pass / Warn / Fail。
-下列是目標契約；bootstrap、effect size、positive-pair、leave-one-pair-out、checkpoint 選值、multi-metric 與 evidence object 已實作，
-其餘仍需分段實作與驗收。
+下列契約均已實作；判定由 `policies` 負責。
 
 | 能力 | 契約 |
 | --- | --- |
@@ -189,11 +199,21 @@ M3 輸出統計證據及限制，不產生 severity、因果結論或 Pass / War
 不自動刪除 outlier，也不將 influence 數字直接轉成「被單一 seed 主導」的結論。
 主要 benchmark 目標約十組 paired seeds，與 bootstrap resamples 數量分開記錄。
 
-接手順序：M3 實作 slice 已完成；剩下 release gate：逐項核對 success criteria、
-README 其餘段落、retrospective、`pyproject.toml` 改為 `0.0.4`、changelog 定版，
-merge 後打 `v0.0.4` tag。修改 benchmark fixtures 時改 generator 再重新產生。
+修改 benchmark fixtures 時改 generator 再重新產生。
 M3 的 Open Questions 已於 2026-10-30 定案（trade-off 紀錄 D4–D8），開工前先查看
 對應條目；新的未決問題記入 trade-off 紀錄，不自行視為已定案。
+
+### v0.1 判定契約
+
+依序判斷（improvement 為正代表變好，`max_regression` 是 metric 單位的絕對值）：
+
+1. 平均比 `-max_regression` 更差 → FAIL（seed 不足也會擋，理由會註明）。
+2. Pair 數少於 `min_seeds`（預設 10）→ WARN，不可 PASS。
+3. 信賴區間下界高於 `-max_regression` → PASS。
+4. 其餘 → WARN。
+
+Exit code：PASS／WARN 為 0、FAIL 為 1、輸入無效為 2。修改規則時同步更新 ADR-0005、
+README 與 `examples/digits`；`tests/integration/test_digits_example.py` 會檢查文件中的輸出。
 
 ## 7. 開發環境與驗證
 
@@ -212,7 +232,7 @@ python -m pip install -e ".[dev]"
 .venv/bin/runguard compare \
   --input tests/fixtures/stable-improvement.json \
   --baseline baseline --candidate candidate \
-  --metric val_f1 --pair-by seed
+  --metric val_f1
 ```
 
 程式變更提交前執行：
@@ -236,15 +256,15 @@ CI 執行 pytest、Ruff 與 mypy；pre-commit 包含 Ruff lint 與 format。
 
 ## 8. 已知落差與管理待辦
 
-以下為 2026-10-30 本機盤點，尚未修復。修改相關區域時重新確認並更新此清單。
+以下為 2026-12-24 本機盤點，尚未修復。修改相關區域時重新確認並更新此清單。
 
 | 項目 | 待處理內容 |
 | --- | --- |
-| Milestone 狀態 | M1 仍為 Active、M2 為 Completed、M3 為 Active；M1 狀態需對齊實際交付 |
-| 版本 | `pyproject.toml`、`uv.lock` 與 changelog 皆為 `0.0.4`，但 `v0.0.4` tag 尚未建立；merge 後打 tag，若日期不同需同步修改 changelog 日期 |
-| README | 已於 M3 release gate 核對；規劃中的功能已標示 *(planned)*，新增能力時同步更新 Project Status |
+| Milestone 狀態 | M1 仍為 Active；M3 與 v0.1 待 merge 與 release 後改為 Completed |
+| 版本 | `pyproject.toml`、`uv.lock` 與 changelog 為 `0.1.0`，tag 尚未建立；若發布日期不同需同步修改 |
+| 本機 `.venv` | 專案搬移後 console scripts 仍指向舊路徑，需重建 |
 | ADR | ROADMAP 規劃的 ADR-0002／0003 尚未撰寫（trade-off D10） |
 | 根目錄 `main.py` | `uv init` 留下的 hello-world，不屬於 package，可考慮移除 |
 
-M3 只有在規格的 success criteria、驗證、文件、回顧及 release gate 全部滿足後，
+里程碑只有在規格的 success criteria、驗證、文件、回顧及 release gate 全部滿足後，
 才可標記完成。
