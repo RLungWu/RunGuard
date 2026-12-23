@@ -1,6 +1,6 @@
 [project]
 name = "runguard"
-version = "0.0.4"
+version = "0.1.0"
 description = "Evidence-based regression testing for machine learning experiments."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,6 +17,10 @@ dev = [
     # Independent statistical reference for tests only; never a runtime import.
     "numpy>=1.26",
     "scipy>=1.15",
+]
+# Only needed to rerun the training in examples/digits.
+examples = [
+    "scikit-learn>=1.5",
 ]
 
 [project.scripts]

@@ -1,0 +1,765 @@
+{
+  "group_id": "digits-mlp",
+  "runs": [
+    {
+      "run_id": "baseline-seed-0",
+      "variant": "baseline",
+      "seed": 0,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.912962962962963
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "baseline-seed-1",
+      "variant": "baseline",
+      "seed": 1,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9055555555555556
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "baseline-seed-2",
+      "variant": "baseline",
+      "seed": 2,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.924074074074074
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "baseline-seed-3",
+      "variant": "baseline",
+      "seed": 3,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9462962962962963
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "baseline-seed-4",
+      "variant": "baseline",
+      "seed": 4,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9074074074074074
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "baseline-seed-5",
+      "variant": "baseline",
+      "seed": 5,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.8925925925925926
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "baseline-seed-6",
+      "variant": "baseline",
+      "seed": 6,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9111111111111111
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "baseline-seed-7",
+      "variant": "baseline",
+      "seed": 7,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9055555555555556
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "baseline-seed-8",
+      "variant": "baseline",
+      "seed": 8,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9203703703703704
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "baseline-seed-9",
+      "variant": "baseline",
+      "seed": 9,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9055555555555556
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-0",
+      "variant": "wider",
+      "seed": 0,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9388888888888889
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-1",
+      "variant": "wider",
+      "seed": 1,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.95
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-2",
+      "variant": "wider",
+      "seed": 2,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9407407407407408
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-3",
+      "variant": "wider",
+      "seed": 3,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9425925925925925
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-4",
+      "variant": "wider",
+      "seed": 4,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9351851851851852
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-5",
+      "variant": "wider",
+      "seed": 5,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9314814814814815
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-6",
+      "variant": "wider",
+      "seed": 6,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9407407407407408
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-7",
+      "variant": "wider",
+      "seed": 7,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9407407407407408
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-8",
+      "variant": "wider",
+      "seed": 8,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9222222222222223
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "wider-seed-9",
+      "variant": "wider",
+      "seed": 9,
+      "config": {
+        "values": {
+          "hidden_units": 64,
+          "weight_decay": 0.0001,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9407407407407408
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-0",
+      "variant": "more-decay",
+      "seed": 0,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9055555555555556
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-1",
+      "variant": "more-decay",
+      "seed": 1,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9037037037037037
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-2",
+      "variant": "more-decay",
+      "seed": 2,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.924074074074074
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-3",
+      "variant": "more-decay",
+      "seed": 3,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9462962962962963
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-4",
+      "variant": "more-decay",
+      "seed": 4,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9055555555555556
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-5",
+      "variant": "more-decay",
+      "seed": 5,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.8925925925925926
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-6",
+      "variant": "more-decay",
+      "seed": 6,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9111111111111111
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-7",
+      "variant": "more-decay",
+      "seed": 7,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9037037037037037
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-8",
+      "variant": "more-decay",
+      "seed": 8,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9185185185185185
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "more-decay-seed-9",
+      "variant": "more-decay",
+      "seed": 9,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.01,
+          "epochs": 30
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.9055555555555556
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-0",
+      "variant": "fewer-epochs",
+      "seed": 0,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.687037037037037
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-1",
+      "variant": "fewer-epochs",
+      "seed": 1,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.674074074074074
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-2",
+      "variant": "fewer-epochs",
+      "seed": 2,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.7388888888888889
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-3",
+      "variant": "fewer-epochs",
+      "seed": 3,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.6722222222222223
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-4",
+      "variant": "fewer-epochs",
+      "seed": 4,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.7425925925925926
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-5",
+      "variant": "fewer-epochs",
+      "seed": 5,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.6185185185185185
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-6",
+      "variant": "fewer-epochs",
+      "seed": 6,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.7037037037037037
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-7",
+      "variant": "fewer-epochs",
+      "seed": 7,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.6037037037037037
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-8",
+      "variant": "fewer-epochs",
+      "seed": 8,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.6962962962962963
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    },
+    {
+      "run_id": "fewer-epochs-seed-9",
+      "variant": "fewer-epochs",
+      "seed": 9,
+      "config": {
+        "values": {
+          "hidden_units": 32,
+          "weight_decay": 0.0001,
+          "epochs": 10
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "test_accuracy": 0.6796296296296296
+      },
+      "source_metadata": {
+        "scikit_learn": "1.9.1"
+      }
+    }
+  ]
+}
