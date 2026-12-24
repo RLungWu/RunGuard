@@ -13,14 +13,14 @@ RunGuard 比較機器學習實驗的 baseline 與 candidate：一行指令回答
 流程：資料載入 → canonical model → seed 配對 → config 差異檢查 → 統計證據 → policy
 → Pass / Warn / Fail。
 
-**目前焦點：`v0.1.0` 已合併並打 tag，等待用在真實實驗。** 需要負責人拍板的事項見
-[trade-off 紀錄](docs/architecture/tradeoffs-and-tech-choices.md) D13–D17，未定案前不要自行實作。原 M4–M10 已由精簡計畫取代（見 `ROADMAP.md`）。
+**目前焦點：`v0.1.1` 已發布，等待用在真實實驗。** 需要負責人拍板的事項見
+[trade-off 紀錄](docs/architecture/tradeoffs-and-tech-choices.md) D13 與 D18，未定案前不要自行實作。原 M4–M10 已由精簡計畫取代（見 `ROADMAP.md`）。
 v0.1 之後先用在真實論文實驗，確認有用才做 v0.2（W&B）。
 **不做**：MLflow、HTML 報告、儀表板、LLM 解說、自動找原因。
 
 | 階段 | 已有能力 | 邊界與剩餘工作 |
 | --- | --- | --- |
-| M0 基礎設施 | Python package、CLI、pytest、Ruff、mypy、pre-commit、GitHub Actions CI | `minimal.py` 為早期流程，新能力沿 canonical 路徑開發 |
+| M0 基礎設施 | Python package、CLI、pytest、Ruff、mypy、pre-commit、GitHub Actions CI | 早期的 `minimal.py` 已於 `v0.1.1` 移除 |
 | M1 Canonical model | Pydantic v2 strict models、三種本機 JSON 格式、驗證與 round-trip 測試；changelog 有 `0.0.2` 條目 | 不包含遠端來源、schema migration 或 artifact storage |
 | M2 本機配對比較 | seed 配對、metric direction、平均、中位數、positive-pair rate、run provenance；changelog 有 `0.0.3` 條目 | M2 交付時只讀 summary、文字輸出；M3 已擴充選值與 evidence 輸出 |
 | M3 統計證據 | bootstrap、paired `d_z`、positive-pair、mean-vs-median、leave-one-pair-out、summary／final／best 選值、multi-metric 與 config 差異 evidence | `v0.0.4` 從未打 tag，PR 32 也未合併到 `main`；隨 `v0.1.0` 一起發布 |
@@ -54,6 +54,7 @@ Agent 新建分支預設使用 `codex/<change>`；commit 採 Conventional Commit
 | 待決 trade-off 與已定技術選型 | [Trade-off 紀錄](docs/architecture/tradeoffs-and-tech-choices.md) |
 | Summary、方向與 pairing 語意 | [ADR-0004](docs/adr/ADR-0004-comparison-value-semantics.md) |
 | 架構與依賴邊界 | [ADR-0001](docs/adr/ADR-0001-modular-monolith.md) |
+| Canonical model 的決策理由 | [ADR-0002](docs/adr/ADR-0002-canonical-domain-model.md) |
 | 開發及 PR 流程 | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 里程碑管理與長期方向 | [Milestone 管理](docs/milestones/README.md)、[ROADMAP.md](ROADMAP.md) |
 | 產品介紹與版本紀錄 | [README.md](README.md)、[CHANGELOG.md](CHANGELOG.md) |
@@ -71,7 +72,6 @@ src/runguard/
   comparison/selection.py   summary／history checkpoint 選值
   comparison/paired.py      canonical seed 配對與比較
   comparison/config.py      paired runs 的描述性 config 差異
-  comparison/minimal.py     M0 早期最小比較流程
   statistics/models.py      bootstrap、effect size 與 evidence models
   statistics/bootstrap.py   percentile bootstrap 實作
   statistics/effect_size.py paired Cohen's d_z
@@ -91,7 +91,7 @@ tests/
   fixtures/benchmarks/      十組 seed benchmark fixtures、generator 與設計說明
 examples/digits/            公開資料集的多 seed 範例與已提交的 runs
 examples/mario/             Mario DQN case study：短訓練結果、圖與文章草稿
-benchmarks/                 `min_seeds` 預設值的誤判率模擬
+benchmarks/                 誤判率模擬、區間方法比較與 PASS 重現率
 docs/
   milestones/               詳細範圍、驗收、決策與回顧
   adr/                      架構決策
@@ -103,7 +103,7 @@ docs/
 - `sources` 將外部資料轉成 domain objects，分析模組不直接讀取來源格式。
 - `comparison` 與 `statistics` 不直接依賴 source adapter、W&B 或 MLflow SDK。
 - CLI 負責組合資料來源與分析；計算邏輯留在分析模組。
-- 新功能優先擴充 canonical 路徑，避免回頭擴充 `comparison/minimal.py`。
+- 新功能沿 canonical 路徑擴充。
 - `policies` 只依賴 domain、comparison、statistics；`statistics` 的 evidence 本身不下結論。
 - `findings/` 只有空目錄，遠端 adapters 尚未建立，不能假定相關 API 已存在。
 
@@ -262,10 +262,7 @@ CI 執行 pytest、Ruff 與 mypy；pre-commit 包含 Ruff lint 與 format。
 | 項目 | 待處理內容 |
 | --- | --- |
 | Milestone 狀態 | M1、M3 與 v0.1 已 merge，但規格仍寫 Active；確認各自的 release gate 後改為 Completed |
-| 版本 | `v0.1.0` 已打 tag；之後的修正在 changelog 的 `Unreleased`，版本號待決（D15） |
 | 本機 `.venv` | 專案搬移後 console scripts 仍指向舊路徑，需重建 |
-| ADR | ROADMAP 規劃的 ADR-0002／0003 尚未撰寫（trade-off D10、D16） |
-| 根目錄 `main.py` | `uv init` 留下的 hello-world，不屬於 package，可考慮移除 |
 
 里程碑只有在規格的 success criteria、驗證、文件、回顧及 release gate 全部滿足後，
 才可標記完成。

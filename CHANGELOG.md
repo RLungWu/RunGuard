@@ -2,10 +2,27 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
+Verdicts are unchanged from 0.1.0.
+
 ### Added
 
 - A Mario DQN case study with paired seeds in `examples/mario`, including the
   results of a short run, figures, and a draft article in Chinese.
+- The false-pass simulation also reports paired t and BCa intervals and the
+  chance of finding a real effect. `benchmarks/repeat_pass_rate.py` checks the
+  intervals on real training noise and how often a PASS repeats.
+- ADR-0002, which records the canonical domain model.
+
+### Changed
+
+- The reason of a FAIL can be longer; scripts should use the exit code or the
+  `verdict` in the JSON output instead of matching the text.
+
+### Removed
+
+- The unused M0 module `runguard.comparison.minimal` and the root `main.py`.
 
 ### Fixed
 
