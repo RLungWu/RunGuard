@@ -165,7 +165,7 @@ Aggregate 保留 group、variants、metric、direction、value source，以及 r
 
 - Baseline 與 candidate variant 相同，或 direction 不受支援。
 - 選取的 run 缺 seed，或同一 `(variant, seed)` 出現多筆 run。
-- 指定 summary metric 不存在或值為 `None`。
+- 指定 summary metric 不存在，或值為 `None`、NaN 或無限大（final checkpoint 亦同）。
 - 兩邊 seed 集合不同，或沒有可配對的 run。
 
 不可默默丟棄 unpaired runs、補零、覆蓋重複資料或改變分母。

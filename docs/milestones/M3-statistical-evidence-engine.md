@@ -431,8 +431,8 @@ The following decisions were agreed during M3 planning:
   `non-finite-value`) with the affected run IDs, and fails the comparison
   under strict mode.
 * Best-checkpoint selection rejects non-finite values because they cannot be
-  ranked. Final and summary values are not checked for finiteness at
-  selection; non-finite values are rejected later by the statistics layer.
+  ranked. Since `v0.1`, final and summary values are also checked at selection
+  so that the error names the affected runs.
 * Best-checkpoint evidence carries an explicit limitation that the selection
   can be optimistic compared with a checkpoint fixed in advance.
 * `build_multi_metric_evidence` combines existing `PairedEvidence` objects

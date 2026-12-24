@@ -28,6 +28,10 @@
 
 - A missing input file is reported as invalid input (status 2) instead of a
   traceback with status 1.
+- NaN or infinite summary and final-checkpoint values are reported with the
+  affected run IDs.
+- A FAIL with enough seeds shows the interval when all of it is beyond the
+  allowed regression.
 
 ### Known Limitations
 

@@ -61,6 +61,10 @@ def _select_summary(run: Run, metric: str) -> SelectedValue | MissingValue:
     value = run.summary_metrics[metric]
     if value is None:
         return MissingValue(run_id=run.run_id, reason=MissingValueReason.MISSING_VALUE)
+    if not math.isfinite(value):
+        return MissingValue(
+            run_id=run.run_id, reason=MissingValueReason.NON_FINITE_VALUE
+        )
 
     return SelectedValue(run_id=run.run_id, value=value)
 
@@ -92,6 +96,10 @@ def _select_checkpoint(
         if final_point.value is None:
             return MissingValue(
                 run_id=run.run_id, reason=MissingValueReason.MISSING_VALUE
+            )
+        if not math.isfinite(final_point.value):
+            return MissingValue(
+                run_id=run.run_id, reason=MissingValueReason.NON_FINITE_VALUE
             )
         return SelectedValue(
             run_id=run.run_id, value=final_point.value, step=final_point.step
