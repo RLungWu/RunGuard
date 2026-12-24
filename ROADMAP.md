@@ -113,7 +113,7 @@ The repository must include:
 
 * ADR-0001: Use a modular monolith.
 * ADR-0002: Use a platform-independent canonical domain model.
-* ADR-0003: Keep deterministic analysis separate from natural-language explanation.
+* ADR-0003: not written; it depended on language-model explanations, which are not planned.
 
 ## Release
 
