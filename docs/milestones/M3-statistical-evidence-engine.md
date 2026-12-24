@@ -431,7 +431,7 @@ The following decisions were agreed during M3 planning:
   `non-finite-value`) with the affected run IDs, and fails the comparison
   under strict mode.
 * Best-checkpoint selection rejects non-finite values because they cannot be
-  ranked. Since `v0.1`, final and summary values are also checked at selection
+  ranked. After `v0.1.0`, final and summary values are also checked at selection
   so that the error names the affected runs.
 * Best-checkpoint evidence carries an explicit limitation that the selection
   can be optimistic compared with a checkpoint fixed in advance.
