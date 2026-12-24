@@ -13,8 +13,8 @@ RunGuard 比較機器學習實驗的 baseline 與 candidate：一行指令回答
 流程：資料載入 → canonical model → seed 配對 → config 差異檢查 → 統計證據 → policy
 → Pass / Warn / Fail。
 
-**目前焦點：`v0.1.0` release candidate。** 判定、門檻、防呆、範例與 README 已在本機完成；
-剩 CI、merge 到 `main` 與 `v0.1.0` tag。原 M4–M10 已由精簡計畫取代（見 `ROADMAP.md`）。
+**目前焦點：`v0.1.0` 已合併並打 tag，等待用在真實實驗。** 需要負責人拍板的事項見
+[trade-off 紀錄](docs/architecture/tradeoffs-and-tech-choices.md) D13–D17，未定案前不要自行實作。原 M4–M10 已由精簡計畫取代（見 `ROADMAP.md`）。
 v0.1 之後先用在真實論文實驗，確認有用才做 v0.2（W&B）。
 **不做**：MLflow、HTML 報告、儀表板、LLM 解說、自動找原因。
 
@@ -90,7 +90,7 @@ tests/
   fixtures/                 有效、無效與合成實驗資料
   fixtures/benchmarks/      十組 seed benchmark fixtures、generator 與設計說明
 examples/digits/            公開資料集的多 seed 範例與已提交的 runs
-examples/mario/             Mario DQN case study 的訓練程式；尚無正式結果
+examples/mario/             Mario DQN case study：短訓練結果、圖與文章草稿
 benchmarks/                 `min_seeds` 預設值的誤判率模擬
 docs/
   milestones/               詳細範圍、驗收、決策與回顧
@@ -261,10 +261,10 @@ CI 執行 pytest、Ruff 與 mypy；pre-commit 包含 Ruff lint 與 format。
 
 | 項目 | 待處理內容 |
 | --- | --- |
-| Milestone 狀態 | M1 仍為 Active；M3 與 v0.1 待 merge 與 release 後改為 Completed |
-| 版本 | `pyproject.toml`、`uv.lock` 與 changelog 為 `0.1.0`，tag 尚未建立；若發布日期不同需同步修改 |
+| Milestone 狀態 | M1、M3 與 v0.1 已 merge，但規格仍寫 Active；確認各自的 release gate 後改為 Completed |
+| 版本 | `v0.1.0` 已打 tag；之後的修正在 changelog 的 `Unreleased`，版本號待決（D15） |
 | 本機 `.venv` | 專案搬移後 console scripts 仍指向舊路徑，需重建 |
-| ADR | ROADMAP 規劃的 ADR-0002／0003 尚未撰寫（trade-off D10） |
+| ADR | ROADMAP 規劃的 ADR-0002／0003 尚未撰寫（trade-off D10、D16） |
 | 根目錄 `main.py` | `uv init` 留下的 hello-world，不屬於 package，可考慮移除 |
 
 里程碑只有在規格的 success criteria、驗證、文件、回顧及 release gate 全部滿足後，
