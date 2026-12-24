@@ -310,3 +310,36 @@ def test_cli_reports_missing_file_as_invalid_input(capsys, option: str) -> None:
 
     assert error.value.code == 2
     assert "does-not-exist" in capsys.readouterr().err
+
+
+def test_cli_json_records_config_check_and_all_allowed_keys(
+    capsys, tmp_path: Path
+) -> None:
+    policy = tmp_path / "policy.toml"
+    policy.write_text('allowed_config_differences = ["output_dir"]\n')
+
+    main(
+        _compare_args(
+            STABLE_FIXTURE, "val_f1", "--policy", str(policy), "--format", "json"
+        )
+    )
+
+    document = json.loads(capsys.readouterr().out)
+    assert document["decision"]["policy"]["allowed_config_differences"] == [
+        "augmentation",
+        "output_dir",
+    ]
+    assert document["config_check"]["differing_keys"] == ["augmentation"]
+    pairs = document["config_check"]["pairs"]
+    assert len(pairs) == 10
+    assert all(pair["config_recorded"] for pair in pairs)
+    assert pairs[0]["differences"][0]["candidate_value"] == "mixup"
+
+
+def test_cli_json_shows_when_config_was_not_checked(capsys) -> None:
+    path = FIXTURES_DIR / "stable-improvement.json"
+    main(_compare_args(path, "val_f1", "--format", "json"))
+
+    check = json.loads(capsys.readouterr().out)["config_check"]
+    assert check["differing_keys"] == []
+    assert [pair["config_recorded"] for pair in check["pairs"]] == [False] * 3

@@ -19,7 +19,8 @@
 
 - Config differences between paired runs are now errors unless declared.
 - `--pair-by` is optional and defaults to `seed`.
-- The experimental JSON output has a separate `decision` object.
+- The experimental JSON output has separate `decision` and `config_check`
+  objects, including every allowed config key that was applied.
 - `PairConfigDifferences` records whether the pair has any config at all.
 - The roadmap after M3 is reduced to `v0.1` and a conditional `v0.2`.
 

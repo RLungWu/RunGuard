@@ -60,12 +60,22 @@ def render_text(
     return "\n".join(lines) + "\n"
 
 
-def render_json(evidence: PairedEvidence, decision: Decision) -> str:
-    """Render the decision and evidence as JSON marked experimental."""
+def render_json(
+    evidence: PairedEvidence,
+    decision: Decision,
+    configs: ConfigComparisonEvidence,
+) -> str:
+    """Render the decision, config check, and evidence as experimental JSON.
+
+    Every pair records whether it had any config, so "not checked" can be told
+    apart from "checked and identical". The policy in the decision holds the
+    allowed keys that were actually applied.
+    """
     document = {
         "format": JSON_FORMAT,
         "stability": JSON_STABILITY,
         "decision": decision.model_dump(mode="json"),
+        "config_check": configs.model_dump(mode="json"),
         "evidence": evidence.model_dump(mode="json"),
     }
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"

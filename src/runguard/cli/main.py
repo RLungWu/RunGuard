@@ -116,6 +116,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.command == "compare":
         try:
             policy = Policy() if args.policy is None else load_policy(Path(args.policy))
+            # Record the keys from both sources, so the decision shows all of them.
+            allowed = {*policy.allowed_config_differences, *args.allow_config_diff}
+            policy = policy.model_copy(
+                update={"allowed_config_differences": sorted(allowed)}
+            )
             input_path = Path(args.input)
             group = load_local_json(
                 input_path,
@@ -136,10 +141,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                 ),
             )
             configs = compare_run_configs(group, result)
-            check_config_differences(
-                configs,
-                [*policy.allowed_config_differences, *args.allow_config_diff],
-            )
+            check_config_differences(configs, policy.allowed_config_differences)
             evidence = build_paired_evidence(
                 result,
                 random_seed=args.random_seed,
@@ -151,7 +153,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             compare_parser.error(str(error))
 
         if args.format == "json":
-            print(render_json(evidence, decision), end="")
+            print(render_json(evidence, decision, configs), end="")
         else:
             print(render_text(result, evidence, decision, configs), end="")
 

@@ -113,7 +113,7 @@ config, and its final metric values:
   metric history instead of the summary value.
 * `--random-seed`, `--confidence-level`, and `--resamples` set the bootstrap;
   they are always printed with the interval.
-* `--format json` prints the decision and evidence for scripts. The layout is
+* `--format json` prints the decision, config check, and evidence for scripts. The layout is
   experimental and may change.
 
 ## Use in CI
