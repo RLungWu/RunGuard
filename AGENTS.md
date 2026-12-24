@@ -13,9 +13,9 @@ RunGuard 比較機器學習實驗的 baseline 與 candidate：一行指令回答
 流程：資料載入 → canonical model → seed 配對 → config 差異檢查 → 統計證據 → policy
 → Pass / Warn / Fail。
 
-**目前焦點：`v0.1.1` 已發布，等待用在真實實驗。** 需要負責人拍板的事項見
-[trade-off 紀錄](docs/architecture/tradeoffs-and-tech-choices.md) D13 與 D18，未定案前不要自行實作。原 M4–M10 已由精簡計畫取代（見 `ROADMAP.md`）。
-v0.1 之後先用在真實論文實驗，確認有用才做 v0.2（W&B）。
+**目前焦點：`v0.2.0`（判定改用 paired t 區間）。** 之後等待用在真實實驗。決策見
+[trade-off 紀錄](docs/architecture/tradeoffs-and-tech-choices.md)；標示「待決」的事項由負責人拍板，不要自行實作。原 M4–M10 已由精簡計畫取代（見 `ROADMAP.md`）。
+先用在真實論文實驗，確認有用才考慮新功能；W&B 已延後（D14）。
 **不做**：MLflow、HTML 報告、儀表板、LLM 解說、自動找原因。
 
 | 階段 | 已有能力 | 邊界與剩餘工作 |
@@ -74,6 +74,7 @@ src/runguard/
   comparison/config.py      paired runs 的描述性 config 差異
   statistics/models.py      bootstrap、effect size 與 evidence models
   statistics/bootstrap.py   percentile bootstrap 實作
+  statistics/t_interval.py  paired t 區間（判定使用）
   statistics/effect_size.py paired Cohen's d_z
   statistics/sensitivity.py leave-one-pair-out sensitivity
   statistics/multi_metric.py primary／secondary metric conflict evidence
@@ -188,7 +189,8 @@ M3 輸出統計證據及限制，不產生 severity、因果結論或 Pass / War
 | 能力 | 契約 |
 | --- | --- |
 | Bootstrap | 對已配對的 direction-aware improvement 抽樣，不獨立抽 baseline／candidate |
-| 預設參數 | Mean 的 95% percentile interval、10,000 resamples，明確記錄 random seed |
+| 預設參數 | Mean 的 95% percentile interval、10,000 resamples，明確記錄 random seed；只供參考，不影響判定 |
+| Paired t 區間 | Mean 的 95% 雙側區間，判定使用此區間；少於兩個 pair 為 insufficient evidence；全部相同時寬度為零 |
 | 樣本不足 | 少於兩個 pair 時，`PairedEvidence` 以 `InsufficientEvidence` 表達；底層 `bootstrap_mean` 仍以 `BootstrapError` 拒絕 |
 | Effect size | Paired Cohen's `d_z`，sample standard deviation 使用 `n - 1`；零變異回報 `zero-variance` insufficient evidence |
 | Leave-one-pair-out | 只對 mean；保留移除的 seed／run IDs、完整與移除後平均、signed（`loo - full`）／absolute change；最大影響完全平手時取最小 seed |
@@ -204,13 +206,14 @@ M3 輸出統計證據及限制，不產生 severity、因果結論或 Pass / War
 M3 的 Open Questions 已於 2026-10-30 定案（trade-off 紀錄 D4–D8），開工前先查看
 對應條目；新的未決問題記入 trade-off 紀錄，不自行視為已定案。
 
-### v0.1 判定契約
+### 判定契約
 
 依序判斷（improvement 為正代表變好，`max_regression` 是 metric 單位的絕對值）：
 
 1. 平均比 `-max_regression` 更差 → FAIL（seed 不足也會擋，理由會註明）。
 2. Pair 數少於 `min_seeds`（預設 10）→ WARN，不可 PASS。
-3. 信賴區間下界高於 `-max_regression` → PASS。
+3. Paired t 信賴區間下界高於 `-max_regression` → PASS；下界離門檻不到「平均到下界」
+   的 1/4 時，理由註明 narrow pass，判定不變。
 4. 其餘 → WARN。
 
 Exit code：PASS／WARN 為 0、FAIL 為 1、輸入無效為 2。修改規則時同步更新 ADR-0005、

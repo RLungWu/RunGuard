@@ -1,6 +1,6 @@
 # 技術選型與 Trade-off 紀錄
 
-最近更新：2026-12-24（`v0.1.1`）
+最近更新：2026-12-24（`v0.2.0`）
 
 本文件是輕量的決策登記簿：記錄**需要拍板的 trade-off**、最後的決議與落實位置，
 以及**已定案的技術選型**與其代價。它不取代 ADR 與 milestone 規格：
@@ -32,12 +32,12 @@ D1–D10 於 2026-10-30 依建議定案。D11 為 CLI 整合時的實作決策�
 | D10 | ADR 編號漂移 | 已定案 | `ROADMAP.md`；後續見 D16 |
 | D11 | `compare` 是否預設輸出 evidence | 已實作（可調整） | `cli/main.py` |
 | D12 | v0.1 判定規則與設定檔格式 | 已定案，已實作 | [ADR-0005](../adr/ADR-0005-decision-policy.md) |
-| D13 | 小樣本的信賴區間方法 | **待決**，證據已備齊 | `benchmarks/` |
+| D13 | 小樣本的信賴區間方法 | 已定案，已實作：paired t | [ADR-0005](../adr/ADR-0005-decision-policy.md) |
 | D14 | 是否開始 v0.2（W&B） | 已定案：延後 | `ROADMAP.md` |
 | D15 | 下一版的版本號與發布 | 已定案：`v0.1.1` | `pyproject.toml` |
 | D16 | ADR-0002／0003 補寫或取消 | 已定案：只寫 0002 | [ADR-0002](../adr/ADR-0002-canonical-domain-model.md) |
 | D17 | 早期程式是否移除 | 已定案，已移除 | — |
-| D18 | 貼近門檻的 PASS 要不要標示 | **待決** | — |
+| D18 | 貼近門檻的 PASS 要不要標示 | 已定案，已實作：註明但不改判 | [ADR-0005](../adr/ADR-0005-decision-policy.md) |
 
 ### D1. Checkpoint 值如何進入比較流程
 
@@ -185,15 +185,13 @@ D1–D10 於 2026-10-30 依建議定案。D11 為 CLI 整合時的實作決策�
   預設 10；FAIL 看平均值，PASS 看整個信賴區間；未宣告的 config 差異直接報錯。
 - **落實**：ADR-0005、`src/runguard/policies/`。
 
-以下項目中，標示「待決」的需要專案負責人拍板。「建議」只是起點，不是決議。
-
-### D13. 小樣本的信賴區間方法（待決，證據已備齊）
+### D13. 小樣本的信賴區間方法
 
 - **背景**：D8 決定只做 percentile bootstrap，並留下「coverage 明顯不足再評估」的條件。
 - **模擬**（`benchmarks/false_pass_rate.py`，每格 4,000 次）。沒有效果時的誤 PASS 率，
   理想值為 2.5%：
 
-  | Seeds | 分布 | percentile（現用） | paired t | BCa |
+  | Seeds | 分布 | percentile（`v0.1`） | paired t | BCa |
   | --- | --- | --- | --- | --- |
   | 5 | 常態 | 8.2% | 2.8% | 8.1% |
   | 10 | 常態 | 4.2% | 1.9% | 4.3% |
@@ -210,10 +208,11 @@ D1–D10 於 2026-10-30 依建議定案。D11 為 CLI 整合時的實作決策�
   [Colas 等人（2019）](https://arxiv.org/abs/1904.06979) 建議 50 個 seeds 以下不要用 bootstrap
   檢定，改用 Welch's t-test；該文比較的是未配對樣本，不能直接套用到配對設計。
 - **選項**：A. 維持 percentile；B. 改用 paired t；C. 改用 BCa。
-- **建議**：B。BCa 在 10 個 seeds 時幾乎沒有改善，可以排除。t 對「偶爾崩掉」的情況
-  仍然不足（9.6%），`min_seeds` 與文件警語要保留。
-- **影響**：部分 PASS 會變成 WARN，需更新 ADR-0005、範例與版本號（建議 `v0.2.0`）。
-  標準庫沒有 t 分布，需自行實作分位數並以 SciPy 驗證。
+- **決議（2026-12-24）**：B。BCa 在 10 個 seeds 時幾乎沒有改善。t 對「偶爾崩掉」的
+  情況仍然不足（9.6%），因此保留 `min_seeds = 10` 與文件警語。
+- **實作細化**：t 分位數以整數自由度的有限級數加二分法計算，不增加 runtime 依賴，
+  並以 SciPy 驗證。Bootstrap 保留為參考資訊，不影響判定，所以亂數設定不再能改變結論。
+- **落實**：`statistics/t_interval.py`、ADR-0005；隨 `v0.2.0` 發布。
 
 ### D14. 是否開始 v0.2（W&B）
 
@@ -238,7 +237,7 @@ D1–D10 於 2026-10-30 依建議定案。D11 為 CLI 整合時的實作決策�
 - **決議（2026-12-24）**：根目錄 `main.py`、`comparison/minimal.py` 與其測試全部移除。
   M0 輸入格式（`--input-format m0`）不受影響，仍由 `sources/local_json.py` 支援。
 
-### D18. 貼近門檻的 PASS 要不要標示（待決）
+### D18. 貼近門檻的 PASS 要不要標示
 
 - **背景**：區間下界剛好越過門檻與遠遠越過，目前都只顯示 PASS。
 - **證據**（`benchmarks/repeat_pass_rate.py`）：同一個改動換 10 個新 seeds 重做，再次 PASS
@@ -246,18 +245,19 @@ D1–D10 於 2026-10-30 依建議定案。D11 為 CLI 整合時的實作決策�
 
   | 下界離門檻的距離 | 重做後仍 PASS |
   | --- | --- |
-  | 0–0.10 | 49.5% |
-  | 0.10–0.25 | 55.0% |
-  | 0.25–0.50 | 59.8% |
-  | 0.50–1.00 | 65.6% |
-  | 大於 1.00 | 72.0% |
+  | 0–0.10 | 45.9% |
+  | 0.10–0.25 | 48.5% |
+  | 0.25–0.50 | 51.5% |
+  | 0.50–1.00 | 56.0% |
+  | 大於 1.00 | 61.1% |
 
   這些數字假設真實效果平均分布在 0 到 1 個標準差之間，換個假設就會不同；可靠的是
   「越貼近門檻越難重現」的趨勢，而且是漸進的，沒有明確的斷點。
 - **選項**：A. 維持現狀，由使用者自己看區間；B. 判定不變，在 PASS 理由註明「勉強
   通過，建議增加 seeds」；C. 貼近門檻時改判 WARN。
-- **建議**：B。C 等於把門檻往後移，新的門檻一樣會有貼近的案例。
-- **待釐清**：多近才算「貼近」。
+- **決議（2026-12-24）**：B。C 等於把門檻往後移，新的門檻一樣會有貼近的案例。
+  距離小於 0.25 視為勉強通過，因為此時重做後再次 PASS 的機率不到一半。
+- **落實**：`policies/evaluate.py`、ADR-0005。
 
 ---
 
@@ -270,7 +270,7 @@ D1–D10 於 2026-10-30 依建議定案。D11 為 CLI 整合時的實作決策�
 | Domain model | Pydantic v2 `strict=True, extra="forbid"` | 輸入必須型別精確，來源轉換工作落在 adapter | [M1](../milestones/M1-canonical-experiment-model.md) |
 | 比較值語意 | 只讀 summary、無 fallback；保留 raw 與 direction-aware 兩種差值 | 會拒絕可能有用的資料；checkpoint 另立選值步驟（D1） | [ADR-0004](../adr/ADR-0004-comparison-value-semantics.md) |
 | 配對 | 依 seed 嚴格配對，缺漏、重複、缺值皆明確失敗；M3 不提供寬鬆模式（D4） | 探索性分析不便 | [ADR-0004](../adr/ADR-0004-comparison-value-semantics.md) |
-| Bootstrap | 對 paired improvement 抽樣；mean、95%、percentile、10,000 次、明確 seed；依 seed 順序輸入；index 由 `random()` 推導（D2） | 小樣本 coverage 可能不足（D8） | [M3](../milestones/M3-statistical-evidence-engine.md) |
+| Bootstrap | 對 paired improvement 抽樣；mean、95%、percentile、10,000 次、明確 seed；依 seed 順序輸入；index 由 `random()` 推導（D2） | 小樣本 coverage 不足，因此 `v0.2.0` 起只供參考、不影響判定（D13） | [M3](../milestones/M3-statistical-evidence-engine.md) |
 | Effect size | Paired Cohen's `d_z`，`n - 1` 標準差；零變異回報 `zero-variance` | 不提供 small／medium／large 標籤 | [M3](../milestones/M3-statistical-evidence-engine.md) |
 | Positive pair | `improvement > 0`，平手不算 | 對極小差異敏感，但定義單純且方向一致 | [ADR-0004](../adr/ADR-0004-comparison-value-semantics.md) |
 | 統計數值依賴 | Runtime 純標準庫（`random`、`statistics`）；NumPy／SciPy 只作 dev-only reference（D3） | 大規模時效能未知；dev 環境安裝較重 | 本文件 D3 |

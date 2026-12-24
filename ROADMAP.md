@@ -308,13 +308,26 @@ See the [v0.1 specification](docs/milestones/v0.1-decision.md) and [ADR-0005](do
 
 ---
 
-# Stop or Continue
+# v0.2 — More Reliable Verdict
 
-After `v0.1.0`, use RunGuard on the next real paper experiment. Continue to `v0.2` only if it stops a wrong conclusion or replaces manual comparison. Otherwise the project stays at `v0.1` as a small, complete tool.
+* Decide with a paired t interval, which gives fewer wrong passes with few seeds.
+* Mark a PASS that is close to the limit as narrow.
+
+See [ADR-0005](docs/adr/ADR-0005-decision-policy.md).
+
+## Release
+
+`v0.2.0`
 
 ---
 
-# v0.2 — W&B Input (conditional)
+# Stop or Continue
+
+Use RunGuard on the next real paper experiment. Add new features only if it stops a wrong conclusion or replaces manual comparison. Otherwise the project stays as it is: a small, complete tool.
+
+---
+
+# Later — W&B Input (conditional, not scheduled)
 
 Read runs from Weights & Biases into the canonical model, so results do not have to be exported to JSON by hand. The verdict for equivalent local and W&B input must be identical.
 

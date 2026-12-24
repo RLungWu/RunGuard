@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+### Changed
+
+- The verdict uses a 95% paired t interval instead of a percentile bootstrap.
+  Wrong passes with ten seeds of normal data drop from about 4% to 2%, and some
+  earlier PASS results become WARN. See ADR-0005.
+- `--random-seed` and `--resamples` no longer affect the verdict. The bootstrap
+  interval is still printed for reference.
+- `--confidence-level` applies to both intervals.
+
+### Added
+
+- A PASS close to the limit says that it is narrow and may not repeat.
+- `mean_interval` in the evidence and the experimental JSON output.
+
 ## [0.1.1] - 2026-12-24
 
 Verdicts are unchanged from 0.1.0.
