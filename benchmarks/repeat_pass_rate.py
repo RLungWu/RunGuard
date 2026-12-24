@@ -55,8 +55,8 @@ def main() -> None:
     first, second = (
         rng.choice(noise, (trials, SEEDS_PER_COMPARISON)) + effects for _ in range(2)
     )
-    lower = lower_bounds(rng, first)["percentile"]
-    repeated = lower_bounds(rng, second)["percentile"] > 0
+    lower = lower_bounds(rng, first)["t"]
+    repeated = lower_bounds(rng, second)["t"] > 0
     # 0 means the interval touches the limit; 1 means it is one arm away.
     margin = lower / (first.mean(axis=1) - lower)
     print(f"\nPASS with {SEEDS_PER_COMPARISON} seeds: does a repeat also PASS?")

@@ -144,6 +144,51 @@ def test_noisy_failure_says_it_may_be_noise() -> None:
     assert "is below zero" not in decision.reason
 
 
+def test_narrow_pass_is_marked() -> None:
+    # Same spread, so only the distance from zero changes.
+    spread = [-0.004, 0.004] * 5
+    narrow = _decide([0.0032 + value for value in spread])
+    clear = _decide([0.0062 + value for value in spread])
+
+    assert narrow.verdict is clear.verdict is Verdict.PASS
+    assert "narrow pass that may not repeat" in narrow.reason
+    assert "narrow" not in clear.reason
+
+
+def test_narrow_pass_is_measured_from_the_allowed_regression() -> None:
+    values = [0.0032 + value for value in [-0.004, 0.004] * 5]
+
+    assert "narrow" not in _decide(values, max_regression=0.01).reason
+    shifted = [value - 0.01 for value in values]
+    assert "narrow" in _decide(shifted, max_regression=0.01).reason
+
+
+def test_bootstrap_settings_do_not_change_the_decision() -> None:
+    runs = [
+        Run(
+            run_id=f"{variant}-{seed}",
+            variant=variant,
+            seed=seed,
+            config=RunConfig(values={}),
+            metrics=[],
+            summary_metrics={"m": value},
+        )
+        for seed, improvement in enumerate(STABLE)
+        for variant, value in (("a", 0.0), ("b", improvement))
+    ]
+    comparison = compare_group(ExperimentGroup(group_id="g", runs=runs), "a", "b", "m")
+
+    decisions = [
+        evaluate(
+            build_paired_evidence(comparison, random_seed=seed, resamples=resamples),
+            Policy(),
+        )
+        for seed, resamples in ((0, 10), (1, 10), (2, 500))
+    ]
+
+    assert decisions[0] == decisions[1] == decisions[2]
+
+
 def test_non_finite_average_is_rejected() -> None:
     with pytest.raises(ValueError, match="finite"):
         _decide([float("nan")])

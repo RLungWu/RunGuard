@@ -17,7 +17,7 @@
 那個結論只靠每種模式各一個模型，而且各只評估一場。後來我做了 RunGuard，用來檢查「這次改動能不能信」，就拿自己的作業開刀：兩種模式用同樣的 10 個 seeds、同樣的訓練量，成對比較。
 
 ```text
-FAIL: average is worse by 180.2, more than the allowed 0; 2/10 seeds improved; 95% interval [-283, -78.69] is below zero
+FAIL: average is worse by 180.2, more than the allowed 0; 2/10 seeds improved; 95% interval [-303.6, -56.81] is below zero
 ```
 
 ![每個 seed 的平均最遠位置](results/distance.png)

@@ -15,7 +15,7 @@ The same change with ten seeds:
 $ runguard compare --input examples/digits/runs.json \
     --baseline baseline --candidate wider --metric test_accuracy \
     --allow-config-diff hidden_units
-PASS: average +0.02519, 9/10 seeds improved; 95% interval [+0.01537, +0.03389] is above zero
+PASS: average +0.02519, 9/10 seeds improved; 95% interval [+0.01391, +0.03646] is above zero
 ```
 
 These are real training runs on a public dataset, and you can
@@ -51,6 +51,10 @@ pip install -e .
 FAIL looks at the observed average, so a large drop is blocked even with few
 seeds. If the drop may be noise, the reason says so.
 
+A PASS whose interval ends close to the limit is called a narrow pass. In our
+simulation, repeating such a comparison with new seeds passes less than half the
+time, so add seeds before relying on it.
+
 With the default `max_regression = 0`, a PASS is evidence of an improvement.
 With a larger value, a PASS can also mean "not worse than I allow", and the
 reason then says that no improvement was shown.
@@ -75,11 +79,12 @@ max_regression = 0.0                # allowed average drop, in the metric's unit
 allowed_config_differences = []     # config keys that may always differ
 ```
 
-The values above are the defaults. The default of ten seeds comes from a
-[simulation](benchmarks/false_pass_rate.py): when a change has no real effect,
-the interval alone would wrongly pass about 8% of the time with five seeds and
-about 5% with ten. If training sometimes collapses on a rare seed, those rates
-rise to about 18% and 12%. You can lower `min_seeds`, but you accept that risk.
+The values above are the defaults. In a
+[simulation](benchmarks/false_pass_rate.py) with ten seeds, a change with no
+real effect passes about 2% of the time, or about 10% if training sometimes
+collapses on a rare seed. A real improvement of one standard deviation passes
+about 80% of the time with ten seeds, but only 41% with five. You can lower
+`min_seeds`, but you will miss more real improvements.
 
 ## Input
 
@@ -111,8 +116,9 @@ config, and its final metric values:
   default is higher-is-better, so set this for those metrics.
 * `--value-source history --checkpoint {final,best}` compares a checkpoint from
   metric history instead of the summary value.
-* `--random-seed`, `--confidence-level`, and `--resamples` set the bootstrap;
-  they are always printed with the interval.
+* `--confidence-level` sets the level of the interval used for the verdict.
+* `--random-seed` and `--resamples` set an extra bootstrap interval that is
+  printed for reference. They never change the verdict.
 * `--format json` prints the decision, config check, and evidence for scripts. The layout is
   experimental and may change.
 
@@ -151,8 +157,8 @@ one that fails.
 * It compares one metric at a time and only pairs runs by seed.
 * It checks the config you record. It cannot see dataset or code changes that
   are not in the config.
-* The interval is a percentile bootstrap, which is somewhat too narrow for
-  small samples.
+* The interval is a paired t interval. It assumes that the differences between
+  seeds are roughly normal and is too optimistic when a rare seed collapses.
 * It reads local JSON only.
 
 ## Development

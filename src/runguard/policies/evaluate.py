@@ -1,11 +1,17 @@
 import math
 
 from runguard.policies.models import Decision, Policy, PolicyError, Verdict
-from runguard.statistics.models import BootstrapInterval, PairedEvidence
+from runguard.statistics.models import PairedEvidence, TInterval
 
 # Absorbs floating-point error such as 0.80 - 0.81 = -0.010000000000000009, so
 # a change exactly at a threshold is not treated as beyond it.
 _ABSOLUTE_TOLERANCE = 1e-12
+
+# A PASS is narrow when the gap between the limit and the interval is under this
+# share of the distance from the interval's end to the average. In simulation,
+# repeating such a comparison with new seeds passes less than half the time; see
+# ADR-0005.
+_NARROW_PASS = 0.25
 
 
 def evaluate(evidence: PairedEvidence, policy: Policy) -> Decision:
@@ -25,8 +31,8 @@ def evaluate(evidence: PairedEvidence, policy: Policy) -> Decision:
     limit = -policy.max_regression
     count = evidence.sample_size
     improved = f"{evidence.positive_pairs.count}/{count} seeds improved"
-    bootstrap = evidence.bootstrap
-    interval = bootstrap if isinstance(bootstrap, BootstrapInterval) else None
+    mean_interval = evidence.mean_interval
+    interval = mean_interval if isinstance(mean_interval, TInterval) else None
 
     if _is_below(mean, limit):
         reason = (
@@ -64,6 +70,8 @@ def evaluate(evidence: PairedEvidence, policy: Policy) -> Decision:
                 f"{_describe(interval)} stays within the allowed regression of "
                 f"{policy.max_regression:.4g}, but does not show an improvement"
             )
+        if interval.lower - limit < _NARROW_PASS * (mean - interval.lower):
+            conclusion += "; this is a narrow pass that may not repeat, so add seeds"
         return Decision(
             verdict=Verdict.PASS, reason=f"{average}; {conclusion}", policy=policy
         )
@@ -89,8 +97,8 @@ def _is_below(value: float, threshold: float) -> bool:
     )
 
 
-def _describe(interval: BootstrapInterval) -> str:
+def _describe(interval: TInterval) -> str:
     return (
-        f"{interval.config.confidence_level * 100:g}% interval "
+        f"{interval.confidence_level * 100:g}% interval "
         f"[{interval.lower:+.4g}, {interval.upper:+.4g}]"
     )

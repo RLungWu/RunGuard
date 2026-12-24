@@ -2,9 +2,9 @@
 
 With no effect, the true mean improvement is zero and each PASS is a mistake.
 With a real effect, the mean improvement is one standard deviation and each PASS
-is correct. The percentile interval is the one RunGuard uses; the paired t and
-BCa intervals are alternatives. This is the evidence behind the default
-`min_seeds` in ADR-0005 and behind trade-off D13.
+is correct. RunGuard decides with the paired t interval; the percentile and BCa
+bootstrap intervals are alternatives. This is the evidence behind the interval
+and the default `min_seeds` in ADR-0005.
 """
 
 import numpy as np

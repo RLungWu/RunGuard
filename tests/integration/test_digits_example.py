@@ -27,7 +27,7 @@ EXAMPLE_DIR = Path(__file__).parents[2] / "examples" / "digits"
             "hidden_units",
             0,
             "PASS: average +0.02519, 9/10 seeds improved; 95% interval "
-            "[+0.01537, +0.03389] is above zero\n",
+            "[+0.01391, +0.03646] is above zero\n",
         ),
         (
             "runs.json",
@@ -35,7 +35,7 @@ EXAMPLE_DIR = Path(__file__).parents[2] / "examples" / "digits"
             "epochs",
             1,
             "FAIL: average is worse by 0.2315, more than the allowed 0; "
-            "0/10 seeds improved; 95% interval [-0.2567, -0.2074] is below zero\n",
+            "0/10 seeds improved; 95% interval [-0.2615, -0.2014] is below zero\n",
         ),
     ],
 )

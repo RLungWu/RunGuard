@@ -39,6 +39,21 @@ class BootstrapInterval(CanonicalModel):
     config: BootstrapConfig
 
 
+class IntervalMethod(StrEnum):
+    PAIRED_T = "paired-t"
+
+
+class TInterval(CanonicalModel):
+    """Paired t interval for the mean improvement."""
+
+    method: IntervalMethod = IntervalMethod.PAIRED_T
+    mean: float
+    lower: float
+    upper: float
+    confidence_level: float = Field(gt=0, lt=1)
+    sample_size: int = Field(ge=2)
+
+
 class EffectSizeMethod(StrEnum):
     PAIRED_COHENS_DZ = "paired-cohens-dz"
 
@@ -120,6 +135,7 @@ class PairedEvidence(CanonicalModel):
     mean_minus_median_improvement: float
     positive_pairs: PositivePairEvidence
     effect_size: EffectSize | InsufficientEvidence
+    mean_interval: TInterval | InsufficientEvidence
     bootstrap: BootstrapInterval | InsufficientEvidence
     leave_one_pair_out: LeaveOnePairOutEvidence | InsufficientEvidence
     limitations: list[str]

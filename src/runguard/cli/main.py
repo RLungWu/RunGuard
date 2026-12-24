@@ -87,19 +87,19 @@ def main(argv: Sequence[str] | None = None) -> None:
         "--random-seed",
         type=int,
         default=0,
-        help="Bootstrap random seed, recorded in the output (default: 0).",
+        help="Bootstrap random seed; does not affect the verdict (default: 0).",
     )
     compare_parser.add_argument(
         "--confidence-level",
         type=float,
         default=0.95,
-        help="Bootstrap confidence level (default: 0.95).",
+        help="Confidence level of both intervals (default: 0.95).",
     )
     compare_parser.add_argument(
         "--resamples",
         type=int,
         default=10_000,
-        help="Bootstrap resample count (default: 10000).",
+        help="Bootstrap resample count; does not affect the verdict (default: 10000).",
     )
     compare_parser.add_argument(
         "--format",

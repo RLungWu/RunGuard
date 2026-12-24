@@ -47,6 +47,7 @@ def render_text(
         f"Mean improvement: {evidence.mean_improvement:+.6f}",
         f"Median improvement: {evidence.median_improvement:+.6f}",
         f"Mean minus median: {evidence.mean_minus_median_improvement:+.6f}",
+        _interval_line(evidence),
         _bootstrap_line(evidence),
         _effect_size_line(evidence.effect_size),
         _influence_line(evidence),
@@ -94,6 +95,16 @@ def _config_line(configs: ConfigComparisonEvidence) -> str:
     if unrecorded:
         line += f"; not checked for seeds {unrecorded}, which record no config"
     return line
+
+
+def _interval_line(evidence: PairedEvidence) -> str:
+    interval = evidence.mean_interval
+    if isinstance(interval, InsufficientEvidence):
+        return f"Paired t interval: {_insufficient(interval)}"
+    return (
+        f"{interval.confidence_level * 100:g}% paired t interval for the mean: "
+        f"[{interval.lower:+.6f}, {interval.upper:+.6f}] (used for the verdict)"
+    )
 
 
 def _bootstrap_line(evidence: PairedEvidence) -> str:

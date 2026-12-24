@@ -16,10 +16,13 @@ from runguard.statistics.models import (
     PositivePairEvidence,
 )
 from runguard.statistics.sensitivity import leave_one_pair_out
+from runguard.statistics.t_interval import paired_t_interval
 
 BASE_LIMITATIONS = (
     "Seed pairing does not verify dataset, code revision, or configuration "
     "comparability between baseline and candidate runs.",
+    "The paired t interval assumes roughly normal differences; it cannot reflect "
+    "a rare failure that is absent from the observed seeds.",
     "Percentile bootstrap intervals can be discrete or unstable with few "
     "paired observations.",
     "Leave-one-pair-out changes are descriptive influence measurements; they "
@@ -105,6 +108,9 @@ def build_paired_evidence(
             rate=positive_count / sample_size,
         ),
         effect_size=paired_cohens_dz(improvements),
+        mean_interval=paired_t_interval(
+            improvements, confidence_level=config.confidence_level
+        ),
         bootstrap=bootstrap,
         leave_one_pair_out=leave_one_pair_out(pairs),
         limitations=[*BASE_LIMITATIONS, *_value_limitations(comparison)],

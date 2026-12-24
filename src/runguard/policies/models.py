@@ -4,8 +4,8 @@ from pydantic import Field
 
 from runguard.domain.models import CanonicalModel
 
-# With fewer pairs, a percentile bootstrap interval excludes "no change" too
-# often by chance; see ADR-0005 for the simulated false-pass rates.
+# Fewer pairs miss real improvements too often and hide rare failures; see
+# ADR-0005 for the simulated rates.
 DEFAULT_MIN_SEEDS = 10
 
 

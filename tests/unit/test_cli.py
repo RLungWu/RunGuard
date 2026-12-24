@@ -54,6 +54,7 @@ def test_cli_main_output(capsys) -> None:
         "Mean improvement: +0.020000\n"
         "Median improvement: +0.020000\n"
         "Mean minus median: +0.000000\n"
+        "Paired t interval: insufficient evidence (fewer-than-two-pairs)\n"
         "Bootstrap interval: insufficient evidence (fewer-than-two-pairs)\n"
         "Effect size (d_z): insufficient evidence (fewer-than-two-pairs)\n"
         "Largest leave-one-pair-out change: insufficient evidence "
@@ -65,6 +66,8 @@ def test_cli_main_output(capsys) -> None:
         "Limitations:\n"
         "- Seed pairing does not verify dataset, code revision, or configuration "
         "comparability between baseline and candidate runs.\n"
+        "- The paired t interval assumes roughly normal differences; it cannot "
+        "reflect a rare failure that is absent from the observed seeds.\n"
         "- Percentile bootstrap intervals can be discrete or unstable with few "
         "paired observations.\n"
         "- Leave-one-pair-out changes are descriptive influence measurements; they "
@@ -160,6 +163,7 @@ def test_cli_reports_bootstrap_parameters_and_influence(capsys) -> None:
 
     out = capsys.readouterr().out
 
+    assert "95% paired t interval for the mean: [+0." in out
     assert "95% percentile bootstrap interval for the mean: [+0." in out
     assert "(10000 resamples, random seed 11)" in out
     assert "Effect size (d_z): +" in out
@@ -243,6 +247,8 @@ def test_cli_json_output_is_marked_experimental(capsys) -> None:
     assert evidence["value_source"] == "history"
     assert evidence["checkpoint_policy"] == "best"
     assert evidence["sample_size"] == 10
+    assert evidence["mean_interval"]["method"] == "paired-t"
+    assert evidence["mean_interval"]["confidence_level"] == 0.9
     assert evidence["bootstrap"]["config"] == {
         "confidence_level": 0.9,
         "resamples": 200,

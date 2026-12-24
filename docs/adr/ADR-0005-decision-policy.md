@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted, 2026-12-24.
+Accepted, 2026-12-24. Since `v0.2.0` the interval is a paired t interval instead
+of a percentile bootstrap, and narrow passes are marked.
 
 ## Context
 
@@ -29,16 +30,36 @@ five. The cost is that noise can cause a FAIL, so the reason says when the
 sample is small or the interval still includes acceptable values. With enough
 seeds and an interval entirely beyond the limit, the reason shows the interval.
 
-`min_seeds` defaults to 10. `benchmarks/false_pass_rate.py` simulates
-candidates with no real effect and counts how often the interval alone would
-PASS (4,000 trials each):
+The interval is a two-sided 95% paired t interval for the mean improvement.
+`benchmarks/false_pass_rate.py` simulates candidates with no real effect and
+counts how often the interval alone would PASS (4,000 trials each; 2.5% is
+ideal). The percentile bootstrap used in `v0.1` is shown for comparison:
 
-| Seeds | Normal | Heavy-tailed | Right-skewed | Left-skewed |
-| --- | --- | --- | --- | --- |
-| 3 | 12.2% | 12.3% | 4.9% | 26.8% |
-| 5 | 8.2% | 8.7% | 2.8% | 18.1% |
-| 10 | 4.2% | 4.8% | 2.1% | 11.7% |
-| 20 | 3.3% | 4.5% | 2.1% | 7.5% |
+| Seeds | Interval | Normal | Heavy-tailed | Right-skewed | Left-skewed |
+| --- | --- | --- | --- | --- | --- |
+| 5 | paired t | 2.8% | 2.1% | 0.5% | 10.3% |
+| 5 | percentile | 8.2% | 8.7% | 2.8% | 18.1% |
+| 10 | paired t | 1.9% | 1.8% | 0.4% | 9.6% |
+| 10 | percentile | 4.2% | 4.8% | 2.1% | 11.7% |
+| 20 | paired t | 2.2% | 2.4% | 0.5% | 6.9% |
+| 20 | percentile | 3.3% | 4.5% | 2.1% | 7.5% |
+
+Differences from 2,000 real training seeds of the digits example, shifted to
+have no effect, agree: 2.0% for paired t and 4.3% for percentile with ten seeds
+(`benchmarks/repeat_pass_rate.py`).
+
+`min_seeds` stays at 10. With the t interval the reason is no longer mainly the
+false-pass rate: a real improvement of one standard deviation passes 80% of the
+time with ten seeds but 41% with five (normal data), and fewer seeds are less
+likely to show a rare collapse.
+
+A PASS is called narrow when the gap between the limit and the interval is less
+than a quarter of the distance from the interval's end to the average. In the
+same benchmark, repeating such a comparison with ten new seeds passed 46% to 49%
+of the time, against 61% for the clearest passes. This assumes true effects
+spread evenly between zero and one standard deviation. The rate changes
+gradually, so the quarter marks where a repeat becomes less likely than not, not
+a sharp boundary. The verdict stays PASS.
 
 Left-skewed means that most seeds improve slightly and a rare seed collapses.
 No rule can see a collapse that is absent from the sample, so this risk remains
@@ -57,6 +78,12 @@ Policies are TOML files because Python 3.11 reads TOML without a dependency.
   a large but noisy drop would not block CI.
 * **Always WARN below `min_seeds`, even for a drop.** Rejected for the same
   reason. The protection against small samples matters most for PASS.
+* **Keep the percentile bootstrap.** Rejected because it is too narrow for small
+  samples. It is still printed, but does not affect the verdict.
+* **BCa bootstrap.** Rejected because it was no better than the percentile
+  interval with ten seeds of normal data (4.3%).
+* **WARN for a narrow pass.** Rejected because it only moves the limit, and the
+  new limit would have narrow cases of its own.
 * **Require a minimum share of improved seeds.** Rejected as a third threshold
   that overlaps with the interval. The count is still shown in every reason.
 * **YAML policies**, as first planned. Rejected because they need a dependency.
@@ -67,5 +94,8 @@ Policies are TOML files because Python 3.11 reads TOML without a dependency.
   value it can mean "not worse than allowed", and the reason says so.
 * With `max_regression = 0`, a harmless change fails about half the time.
   Users who test for "no regression" should set a tolerance.
-* The bootstrap options on the command line can change a verdict, so they are
-  always printed with the interval.
+* The confidence level can change a verdict, so it is always printed with the
+  interval. The bootstrap seed and resample count cannot.
+* A PASS is harder to get than in `v0.1`; some earlier PASS results become WARN.
+* The t interval assumes roughly normal differences between seeds. A rare
+  collapse still causes about 10% wrong passes with ten seeds.

@@ -10,7 +10,8 @@ import pytest
 
 from runguard.statistics.bootstrap import bootstrap_mean
 from runguard.statistics.effect_size import paired_cohens_dz
-from runguard.statistics.models import EffectSize
+from runguard.statistics.models import EffectSize, TInterval
+from runguard.statistics.t_interval import paired_t_interval, t_critical_value
 
 np = pytest.importorskip("numpy")
 stats = pytest.importorskip("scipy.stats")
@@ -34,6 +35,27 @@ def test_effect_size_matches_numpy(design: list[int]) -> None:
     assert isinstance(result, EffectSize)
     assert result.standard_deviation == pytest.approx(values.std(ddof=1))
     assert result.value == pytest.approx(values.mean() / values.std(ddof=1))
+
+
+@pytest.mark.parametrize("confidence_level", [0.01, 0.5, 0.9, 0.95, 0.999])
+def test_t_critical_value_matches_scipy(confidence_level: float) -> None:
+    for degrees_of_freedom in [*range(1, 41), 200, 999]:
+        expected = stats.t.ppf((1 + confidence_level) / 2, degrees_of_freedom)
+        assert t_critical_value(confidence_level, degrees_of_freedom) == pytest.approx(
+            expected, rel=1e-9
+        )
+
+
+@pytest.mark.parametrize("design", DESIGNS.values(), ids=DESIGNS.keys())
+def test_paired_t_interval_matches_scipy(design: list[int]) -> None:
+    values = np.array(design) / 1000
+
+    ours = paired_t_interval(values.tolist())
+    reference = stats.ttest_1samp(values, 0).confidence_interval(0.95)
+
+    assert isinstance(ours, TInterval)
+    assert ours.lower == pytest.approx(reference.low)
+    assert ours.upper == pytest.approx(reference.high)
 
 
 @pytest.mark.parametrize("confidence_level", [0.9, 0.95])
