@@ -1,0 +1,1239 @@
+{
+  "group_id": "mario-dqn",
+  "runs": [
+    {
+      "run_id": "extreme-seed-0",
+      "variant": "extreme",
+      "seed": 0,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 377.9,
+        "mean_normal_score": 3771.15,
+        "mean_extreme_score": 11631.85
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          311,
+          594,
+          314,
+          314,
+          312,
+          315,
+          312,
+          314,
+          310,
+          683
+        ],
+        "training_episodes": 24,
+        "train_seconds": 34.3,
+        "total_seconds": 36.8,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 9,
+          "idle": 1
+        },
+        "action_share": {
+          "NOOP": 0.009,
+          "right": 0.275,
+          "right+A": 0.006,
+          "right+B": 0.007,
+          "right+A+B": 0.681,
+          "A": 0.014,
+          "left": 0.008
+        }
+      }
+    },
+    {
+      "run_id": "extreme-seed-1",
+      "variant": "extreme",
+      "seed": 1,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 168.2,
+        "mean_normal_score": -36216.7,
+        "mean_extreme_score": -90268.8
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          289,
+          136,
+          141,
+          145,
+          143,
+          160,
+          138,
+          138,
+          262,
+          130
+        ],
+        "training_episodes": 21,
+        "train_seconds": 34.2,
+        "total_seconds": 72.0,
+        "torch": "2.16.0",
+        "endings": {
+          "time_up": 2,
+          "death": 8
+        },
+        "action_share": {
+          "NOOP": 0.007,
+          "right": 0.008,
+          "right+A": 0.008,
+          "right+B": 0.008,
+          "right+A+B": 0.007,
+          "A": 0.954,
+          "left": 0.008
+        }
+      }
+    },
+    {
+      "run_id": "extreme-seed-2",
+      "variant": "extreme",
+      "seed": 2,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 40.0,
+        "mean_normal_score": -14250.2,
+        "mean_extreme_score": -36026.4
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "training_episodes": 16,
+        "train_seconds": 35.3,
+        "total_seconds": 49.1,
+        "torch": "2.16.0",
+        "endings": {
+          "idle": 10
+        },
+        "action_share": {
+          "NOOP": 0.008,
+          "right": 0.006,
+          "right+A": 0.008,
+          "right+B": 0.007,
+          "right+A+B": 0.007,
+          "A": 0.008,
+          "left": 0.955
+        }
+      }
+    },
+    {
+      "run_id": "extreme-seed-3",
+      "variant": "extreme",
+      "seed": 3,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 357.1,
+        "mean_normal_score": 2038.15,
+        "mean_extreme_score": 7896.55
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          303,
+          295,
+          299,
+          594,
+          299,
+          297,
+          594,
+          295,
+          299,
+          296
+        ],
+        "training_episodes": 25,
+        "train_seconds": 37.6,
+        "total_seconds": 43.5,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 8,
+          "idle": 2
+        },
+        "action_share": {
+          "NOOP": 0.007,
+          "right": 0.962,
+          "right+A": 0.005,
+          "right+B": 0.007,
+          "right+A+B": 0.005,
+          "A": 0.005,
+          "left": 0.008
+        }
+      }
+    },
+    {
+      "run_id": "extreme-seed-4",
+      "variant": "extreme",
+      "seed": 4,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 382.8,
+        "mean_normal_score": 2407.5,
+        "mean_extreme_score": 7889.5
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          722,
+          314,
+          595,
+          314,
+          315,
+          315,
+          312,
+          314,
+          315,
+          312
+        ],
+        "training_episodes": 24,
+        "train_seconds": 38.0,
+        "total_seconds": 42.1,
+        "torch": "2.16.0",
+        "endings": {
+          "idle": 2,
+          "death": 8
+        },
+        "action_share": {
+          "NOOP": 0.007,
+          "right": 0.179,
+          "right+A": 0.039,
+          "right+B": 0.748,
+          "right+A+B": 0.015,
+          "A": 0.006,
+          "left": 0.005
+        }
+      }
+    },
+    {
+      "run_id": "extreme-seed-5",
+      "variant": "extreme",
+      "seed": 5,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 135.9,
+        "mean_normal_score": -49915.65,
+        "mean_extreme_score": -127709.25
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          145,
+          135,
+          136,
+          113,
+          142,
+          139,
+          137,
+          136,
+          140,
+          136
+        ],
+        "training_episodes": 19,
+        "train_seconds": 40.1,
+        "total_seconds": 87.7,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 9,
+          "idle": 1
+        },
+        "action_share": {
+          "NOOP": 0.957,
+          "right": 0.008,
+          "right+A": 0.006,
+          "right+B": 0.007,
+          "right+A+B": 0.008,
+          "A": 0.007,
+          "left": 0.006
+        }
+      }
+    },
+    {
+      "run_id": "extreme-seed-6",
+      "variant": "extreme",
+      "seed": 6,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 391.2,
+        "mean_normal_score": 3003.9,
+        "mean_extreme_score": 9505.4
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          596,
+          303,
+          304,
+          304,
+          303,
+          305,
+          594,
+          304,
+          305,
+          594
+        ],
+        "training_episodes": 20,
+        "train_seconds": 40.9,
+        "total_seconds": 44.9,
+        "torch": "2.16.0",
+        "endings": {
+          "idle": 3,
+          "death": 7
+        },
+        "action_share": {
+          "NOOP": 0.006,
+          "right": 0.275,
+          "right+A": 0.008,
+          "right+B": 0.684,
+          "right+A+B": 0.011,
+          "A": 0.007,
+          "left": 0.01
+        }
+      }
+    },
+    {
+      "run_id": "extreme-seed-7",
+      "variant": "extreme",
+      "seed": 7,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 434.3,
+        "mean_normal_score": 5053.15,
+        "mean_extreme_score": 15727.75
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          295,
+          296,
+          643,
+          299,
+          634,
+          642,
+          639,
+          297,
+          299,
+          299
+        ],
+        "training_episodes": 22,
+        "train_seconds": 43.4,
+        "total_seconds": 48.9,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 9,
+          "idle": 1
+        },
+        "action_share": {
+          "NOOP": 0.086,
+          "right": 0.005,
+          "right+A": 0.699,
+          "right+B": 0.004,
+          "right+A+B": 0.009,
+          "A": 0.007,
+          "left": 0.19
+        }
+      }
+    },
+    {
+      "run_id": "extreme-seed-8",
+      "variant": "extreme",
+      "seed": 8,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 666.8,
+        "mean_normal_score": -676.8,
+        "mean_extreme_score": 503.8
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          706,
+          899,
+          594,
+          594,
+          899,
+          594,
+          595,
+          595,
+          596,
+          596
+        ],
+        "training_episodes": 18,
+        "train_seconds": 43.1,
+        "total_seconds": 56.0,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 2,
+          "idle": 8
+        },
+        "action_share": {
+          "NOOP": 0.025,
+          "right": 0.006,
+          "right+A": 0.036,
+          "right+B": 0.882,
+          "right+A+B": 0.027,
+          "A": 0.013,
+          "left": 0.011
+        }
+      }
+    },
+    {
+      "run_id": "extreme-seed-9",
+      "variant": "extreme",
+      "seed": 9,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "extreme"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 313.7,
+        "mean_normal_score": 3140.55,
+        "mean_extreme_score": 9783.55
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          315,
+          315,
+          313,
+          314,
+          311,
+          314,
+          314,
+          312,
+          315,
+          314
+        ],
+        "training_episodes": 17,
+        "train_seconds": 44.0,
+        "total_seconds": 45.1,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 10
+        },
+        "action_share": {
+          "NOOP": 0.007,
+          "right": 0.011,
+          "right+A": 0.006,
+          "right+B": 0.959,
+          "right+A+B": 0.002,
+          "A": 0.009,
+          "left": 0.006
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-0",
+      "variant": "normal",
+      "seed": 0,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 326.7,
+        "mean_normal_score": 3547.05,
+        "mean_extreme_score": 11361.35
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          298,
+          299,
+          296,
+          299,
+          300,
+          295,
+          295,
+          295,
+          594,
+          296
+        ],
+        "training_episodes": 26,
+        "train_seconds": 34.2,
+        "total_seconds": 37.2,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 9,
+          "idle": 1
+        },
+        "action_share": {
+          "NOOP": 0.009,
+          "right": 0.941,
+          "right+A": 0.005,
+          "right+B": 0.016,
+          "right+A+B": 0.008,
+          "A": 0.013,
+          "left": 0.008
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-1",
+      "variant": "normal",
+      "seed": 1,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 539.8,
+        "mean_normal_score": 6698.8,
+        "mean_extreme_score": 20434.8
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          681,
+          711,
+          711,
+          724,
+          290,
+          688,
+          709,
+          297,
+          297,
+          290
+        ],
+        "training_episodes": 17,
+        "train_seconds": 34.3,
+        "total_seconds": 38.6,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 10
+        },
+        "action_share": {
+          "NOOP": 0.005,
+          "right": 0.008,
+          "right+A": 0.423,
+          "right+B": 0.006,
+          "right+A+B": 0.5,
+          "A": 0.053,
+          "left": 0.005
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-2",
+      "variant": "normal",
+      "seed": 2,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 415.4,
+        "mean_normal_score": 3361.1,
+        "mean_extreme_score": 11182.6
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          595,
+          298,
+          296,
+          295,
+          594,
+          594,
+          298,
+          295,
+          594,
+          295
+        ],
+        "training_episodes": 16,
+        "train_seconds": 35.5,
+        "total_seconds": 41.1,
+        "torch": "2.16.0",
+        "endings": {
+          "idle": 4,
+          "death": 6
+        },
+        "action_share": {
+          "NOOP": 0.007,
+          "right": 0.844,
+          "right+A": 0.011,
+          "right+B": 0.115,
+          "right+A+B": 0.007,
+          "A": 0.008,
+          "left": 0.007
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-3",
+      "variant": "normal",
+      "seed": 3,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 403.8,
+        "mean_normal_score": 4239.5,
+        "mean_extreme_score": 12949.1
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          314,
+          312,
+          316,
+          312,
+          687,
+          314,
+          313,
+          842,
+          314,
+          314
+        ],
+        "training_episodes": 24,
+        "train_seconds": 35.0,
+        "total_seconds": 37.4,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 10
+        },
+        "action_share": {
+          "NOOP": 0.007,
+          "right": 0.013,
+          "right+A": 0.007,
+          "right+B": 0.005,
+          "right+A+B": 0.954,
+          "A": 0.007,
+          "left": 0.007
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-4",
+      "variant": "normal",
+      "seed": 4,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 369.7,
+        "mean_normal_score": 1968.25,
+        "mean_extreme_score": 7211.65
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          594,
+          310,
+          316,
+          594,
+          311,
+          315,
+          316,
+          314,
+          311,
+          316
+        ],
+        "training_episodes": 22,
+        "train_seconds": 37.4,
+        "total_seconds": 42.1,
+        "torch": "2.16.0",
+        "endings": {
+          "idle": 2,
+          "death": 8
+        },
+        "action_share": {
+          "NOOP": 0.008,
+          "right": 0.223,
+          "right+A": 0.006,
+          "right+B": 0.743,
+          "right+A+B": 0.008,
+          "A": 0.006,
+          "left": 0.008
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-5",
+      "variant": "normal",
+      "seed": 5,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 433.9,
+        "mean_normal_score": 4901.65,
+        "mean_extreme_score": 14868.75
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          308,
+          309,
+          723,
+          313,
+          313,
+          314,
+          722,
+          301,
+          314,
+          722
+        ],
+        "training_episodes": 23,
+        "train_seconds": 39.1,
+        "total_seconds": 42.2,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 10
+        },
+        "action_share": {
+          "NOOP": 0.004,
+          "right": 0.363,
+          "right+A": 0.073,
+          "right+B": 0.01,
+          "right+A+B": 0.54,
+          "A": 0.005,
+          "left": 0.005
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-6",
+      "variant": "normal",
+      "seed": 6,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 493.0,
+        "mean_normal_score": -205.8,
+        "mean_extreme_score": 2231.8
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          301,
+          296,
+          698,
+          692,
+          675,
+          295,
+          683,
+          298,
+          299,
+          693
+        ],
+        "training_episodes": 16,
+        "train_seconds": 40.3,
+        "total_seconds": 51.1,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 6,
+          "idle": 4
+        },
+        "action_share": {
+          "NOOP": 0.049,
+          "right": 0.01,
+          "right+A": 0.26,
+          "right+B": 0.025,
+          "right+A+B": 0.008,
+          "A": 0.008,
+          "left": 0.64
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-7",
+      "variant": "normal",
+      "seed": 7,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 851.6,
+        "mean_normal_score": 5193.9,
+        "mean_extreme_score": 16993.3
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          822,
+          835,
+          899,
+          679,
+          722,
+          898,
+          842,
+          697,
+          1431,
+          691
+        ],
+        "training_episodes": 30,
+        "train_seconds": 41.4,
+        "total_seconds": 51.9,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 10
+        },
+        "action_share": {
+          "NOOP": 0.036,
+          "right": 0.007,
+          "right+A": 0.007,
+          "right+B": 0.518,
+          "right+A+B": 0.151,
+          "A": 0.274,
+          "left": 0.008
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-8",
+      "variant": "normal",
+      "seed": 8,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 758.8,
+        "mean_normal_score": 8832.8,
+        "mean_extreme_score": 25865.8
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          709,
+          1422,
+          709,
+          705,
+          706,
+          704,
+          310,
+          701,
+          899,
+          723
+        ],
+        "training_episodes": 23,
+        "train_seconds": 43.6,
+        "total_seconds": 49.6,
+        "torch": "2.16.0",
+        "endings": {
+          "death": 9,
+          "idle": 1
+        },
+        "action_share": {
+          "NOOP": 0.006,
+          "right": 0.135,
+          "right+A": 0.221,
+          "right+B": 0.505,
+          "right+A+B": 0.116,
+          "A": 0.007,
+          "left": 0.009
+        }
+      }
+    },
+    {
+      "run_id": "normal-seed-9",
+      "variant": "normal",
+      "seed": 9,
+      "config": {
+        "values": {
+          "learning_rate": 0.005,
+          "batch_size": 64,
+          "gamma": 0.99,
+          "replay_size": 50000,
+          "target_update": 100,
+          "train_every": 4,
+          "frame_skip": 2,
+          "stagnation_steps": 300,
+          "epsilon_start": 1.0,
+          "epsilon_end": 0.1,
+          "exploration_fraction": 0.5,
+          "eval_episodes": 10,
+          "eval_epsilon": 0.05,
+          "steps": 8000,
+          "device": "mps",
+          "reward_mode": "normal"
+        }
+      },
+      "metrics": [],
+      "summary_metrics": {
+        "mean_max_x_pos": 477.2,
+        "mean_normal_score": -13393.4,
+        "mean_extreme_score": -30756.6
+      },
+      "source_metadata": {
+        "eval_max_x_pos": [
+          435,
+          287,
+          257,
+          294,
+          1123,
+          1137,
+          258,
+          278,
+          267,
+          436
+        ],
+        "training_episodes": 20,
+        "train_seconds": 45.2,
+        "total_seconds": 63.0,
+        "torch": "2.16.0",
+        "endings": {
+          "idle": 3,
+          "death": 7
+        },
+        "action_share": {
+          "NOOP": 0.822,
+          "right": 0.007,
+          "right+A": 0.07,
+          "right+B": 0.031,
+          "right+A+B": 0.007,
+          "A": 0.012,
+          "left": 0.051
+        }
+      }
+    }
+  ]
+}

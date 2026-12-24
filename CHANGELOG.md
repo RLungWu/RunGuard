@@ -4,7 +4,8 @@
 
 ### Added
 
-- A Mario DQN case study with paired seeds in `examples/mario`.
+- A Mario DQN case study with paired seeds in `examples/mario`, including the
+  results of a short run, figures, and a draft article in Chinese.
 
 ### Fixed
 

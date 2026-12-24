@@ -54,5 +54,16 @@ runguard compare --input mario-runs/runs.json --input-format canonical \
   --allow-config-diff reward_mode
 ```
 
+To replay the saved models, score them on both reward scales, and draw the
+figures (this also needs `matplotlib`):
+
+```bash
+mario-env/bin/python examples/mario/inspect_policies.py --output examples/mario/results/runs.json
+mario-env/bin/python examples/mario/plot.py examples/mario/results/runs.json
+```
+
+[`results/`](results) holds the short run described above, and
+[`ARTICLE.zh-TW.md`](ARTICLE.zh-TW.md) is a draft write-up in Chinese.
+
 On an Apple M5 with four workers, training ran at about 790 steps per second in
 total, measured over 14,000 steps per run.
