@@ -90,6 +90,7 @@ tests/
   fixtures/                 有效、無效與合成實驗資料
   fixtures/benchmarks/      十組 seed benchmark fixtures、generator 與設計說明
 examples/digits/            公開資料集的多 seed 範例與已提交的 runs
+examples/mario/             Mario DQN case study 的訓練程式；尚無正式結果
 benchmarks/                 `min_seeds` 預設值的誤判率模擬
 docs/
   milestones/               詳細範圍、驗收、決策與回顧
@@ -165,7 +166,7 @@ Aggregate 保留 group、variants、metric、direction、value source，以及 r
 
 - Baseline 與 candidate variant 相同，或 direction 不受支援。
 - 選取的 run 缺 seed，或同一 `(variant, seed)` 出現多筆 run。
-- 指定 summary metric 不存在或值為 `None`。
+- 指定 summary metric 不存在，或值為 `None`、NaN 或無限大（final checkpoint 亦同）。
 - 兩邊 seed 集合不同，或沒有可配對的 run。
 
 不可默默丟棄 unpaired runs、補零、覆蓋重複資料或改變分母。

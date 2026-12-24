@@ -33,8 +33,8 @@ runguard compare --input examples/digits/runs.json \
 | --- | --- | --- |
 | 5 seeds | `wider` | `WARN: average +0.02222, 4/5 seeds improved, but 5 seeds are not enough evidence (policy requires 10)` |
 | 10 seeds | `wider` | `PASS: average +0.02519, 9/10 seeds improved; 95% interval [+0.01537, +0.03389] is above zero` |
-| 10 seeds | `more-decay` | `FAIL: average is worse by 0.001481, more than the allowed 0; 0/10 seeds improved` |
-| 10 seeds | `fewer-epochs` | `FAIL: average is worse by 0.2315, more than the allowed 0; 0/10 seeds improved` |
+| 10 seeds | `more-decay` | `FAIL: average is worse by 0.001481, more than the allowed 0; 0/10 seeds improved; 95% interval [-0.002963, -0.0003704] is below zero` |
+| 10 seeds | `fewer-epochs` | `FAIL: average is worse by 0.2315, more than the allowed 0; 0/10 seeds improved; 95% interval [-0.2567, -0.2074] is below zero` |
 
 `more-decay` fails by only 0.15 points of accuracy. If a drop that small is
 acceptable to you, raise `max_regression` in

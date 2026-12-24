@@ -345,3 +345,37 @@ def _checkpoint_group() -> ExperimentGroup:
             "candidate-2", "candidate", 2, [(10, 0.36), (20, 0.33), (30, 0.44)]
         ),
     )
+
+
+def test_compare_group_names_runs_with_non_finite_values() -> None:
+    group = _group(
+        _run("baseline-1", "baseline", 1, 0.8),
+        _run("candidate-1", "candidate", 1, float("nan")),
+        _run("baseline-2", "baseline", 2, 0.8),
+        _run("candidate-2", "candidate", 2, 0.9),
+    )
+
+    with pytest.raises(ComparisonError) as error:
+        compare_group(group, "baseline", "candidate", "val_f1")
+
+    assert str(error.value) == (
+        "Metric 'val_f1' has a non-finite summary value (NaN or infinity) "
+        "for variant 'candidate': ['candidate-1']"
+    )
+
+
+def test_compare_group_names_runs_with_non_finite_final_checkpoint() -> None:
+    group = _group(
+        _history_run("baseline-1", "baseline", 1, [(10, 0.5)]),
+        _history_run("candidate-1", "candidate", 1, [(10, 0.4), (20, float("inf"))]),
+    )
+
+    with pytest.raises(ComparisonError, match=r"final checkpoint.*candidate-1"):
+        compare_group(
+            group,
+            "baseline",
+            "candidate",
+            "val_loss",
+            value_source=ValueSource.HISTORY,
+            checkpoint_policy=CheckpointPolicy.FINAL,
+        )

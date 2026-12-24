@@ -35,7 +35,10 @@ def evaluate(evidence: PairedEvidence, policy: Policy) -> Decision:
         )
         if count < policy.min_seeds:
             reason += f" (only {count} of the {policy.min_seeds} required seeds)"
-        elif interval is not None and not _is_below(interval.upper, limit):
+        elif interval is not None and _is_below(interval.upper, limit):
+            beyond = "below zero" if limit == 0 else "entirely beyond that limit"
+            reason += f"; {_describe(interval)} is {beyond}"
+        elif interval is not None:
             reason += (
                 f" (the {_describe(interval)} still includes acceptable values, "
                 "so this may be noise)"

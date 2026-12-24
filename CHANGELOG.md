@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- A Mario DQN case study with paired seeds in `examples/mario`.
+
+### Fixed
+
+- NaN or infinite summary and final-checkpoint values are reported with the
+  affected run IDs.
+- A FAIL with enough seeds shows the interval when all of it is beyond the
+  allowed regression.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added

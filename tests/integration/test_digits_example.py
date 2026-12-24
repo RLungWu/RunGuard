@@ -35,7 +35,7 @@ EXAMPLE_DIR = Path(__file__).parents[2] / "examples" / "digits"
             "epochs",
             1,
             "FAIL: average is worse by 0.2315, more than the allowed 0; "
-            "0/10 seeds improved\n",
+            "0/10 seeds improved; 95% interval [-0.2567, -0.2074] is below zero\n",
         ),
     ],
 )

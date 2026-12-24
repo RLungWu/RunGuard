@@ -158,6 +158,35 @@ def test_history_does_not_fall_back_to_summary(policy: CheckpointPolicy) -> None
     )
 
 
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_summary_and_final_values_are_missing_evidence(
+    value: float,
+) -> None:
+    expected = MissingValue(run_id="run-1", reason=MissingValueReason.NON_FINITE_VALUE)
+
+    assert select_value(_run(summary={"val_loss": value}), "val_loss") == expected
+    assert (
+        select_value(
+            _run([(10, 0.4), (20, value)]),
+            "val_loss",
+            value_source=HISTORY,
+            checkpoint_policy=FINAL,
+        )
+        == expected
+    )
+
+
+def test_final_accepts_a_finite_end_after_a_non_finite_step() -> None:
+    result = select_value(
+        _run([(10, float("nan")), (20, 0.4)]),
+        "val_loss",
+        value_source=HISTORY,
+        checkpoint_policy=FINAL,
+    )
+
+    assert result == SelectedValue(run_id="run-1", value=0.4, step=20)
+
+
 def test_history_rejects_ambiguous_series() -> None:
     run = _run([(10, 0.5)], series_count=2)
 

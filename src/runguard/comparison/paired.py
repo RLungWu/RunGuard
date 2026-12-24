@@ -35,6 +35,9 @@ class _Selection:
             summary_messages = {
                 MissingValueReason.METRIC_NOT_FOUND: "is missing from summary metrics",
                 MissingValueReason.MISSING_VALUE: "has a missing summary value",
+                MissingValueReason.NON_FINITE_VALUE: (
+                    "has a non-finite summary value (NaN or infinity)"
+                ),
             }
             return summary_messages[reason]
 
@@ -50,8 +53,8 @@ class _Selection:
                 f"has no non-missing history value for the {policy} checkpoint"
             ),
             MissingValueReason.NON_FINITE_VALUE: (
-                f"has non-finite history values that cannot be ranked for the "
-                f"{policy} checkpoint"
+                f"has a non-finite history value (NaN or infinity) that cannot be "
+                f"used for the {policy} checkpoint"
             ),
         }
         return history_messages[reason]

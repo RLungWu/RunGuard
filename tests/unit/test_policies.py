@@ -100,6 +100,16 @@ def test_regression_beyond_allowance_fails() -> None:
 
     assert decision.verdict is Verdict.FAIL
     assert "worse by 0.0101, more than the allowed 0.005" in decision.reason
+    assert decision.reason.endswith("is entirely beyond that limit")
+
+
+def test_clear_failure_shows_the_interval() -> None:
+    decision = _decide([-value for value in STABLE])
+
+    assert decision.verdict is Verdict.FAIL
+    assert "95% interval [-0.0" in decision.reason
+    assert decision.reason.endswith("is below zero")
+    assert "may be noise" not in decision.reason
 
 
 def test_regression_within_allowance_does_not_fail() -> None:
@@ -122,6 +132,8 @@ def test_large_drop_fails_even_with_few_seeds() -> None:
 
     assert decision.verdict is Verdict.FAIL
     assert "only 3 of the 10 required seeds" in decision.reason
+    # Even a consistent drop is not presented as settled with too few seeds.
+    assert "interval" not in decision.reason
 
 
 def test_noisy_failure_says_it_may_be_noise() -> None:
@@ -129,6 +141,7 @@ def test_noisy_failure_says_it_may_be_noise() -> None:
 
     assert decision.verdict is Verdict.FAIL
     assert "may be noise" in decision.reason
+    assert "is below zero" not in decision.reason
 
 
 def test_non_finite_average_is_rejected() -> None:

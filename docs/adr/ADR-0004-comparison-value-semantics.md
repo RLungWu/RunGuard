@@ -53,7 +53,10 @@ History checkpoint policies are:
 * `best` selects the maximum value for higher-is-better metrics and the minimum
   for lower-is-better metrics, ignoring missing values. Ties select the
   earliest step. A series with no non-missing value is missing evidence.
-  Non-finite values cannot be ranked and are rejected.
+  Non-finite values cannot be ranked.
+
+A NaN or infinite value is rejected for every value source, and the affected
+run IDs are listed. `best` rejects a series that contains one at any step.
 
 A run without exactly one series for the metric, or with an empty series, has
 missing evidence. Under the strict default, missing evidence for any selected

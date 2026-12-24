@@ -26,7 +26,8 @@ FAIL exits with status 1, PASS and WARN with 0, and invalid input with 2.
 A FAIL uses the observed average rather than the interval. A gate that ignored
 a large drop until ten seeds existed would never block anything for users with
 five. The cost is that noise can cause a FAIL, so the reason says when the
-sample is small or the interval still includes acceptable values.
+sample is small or the interval still includes acceptable values. With enough
+seeds and an interval entirely beyond the limit, the reason shows the interval.
 
 `min_seeds` defaults to 10. `benchmarks/false_pass_rate.py` simulates
 candidates with no real effect and counts how often the interval alone would
