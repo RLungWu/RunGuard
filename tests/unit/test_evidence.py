@@ -1,8 +1,19 @@
 import pytest
 
-from runguard.comparison.models import ComparisonResult, MetricDirection
+from runguard.comparison.models import (
+    CheckpointPolicy,
+    ComparisonResult,
+    MetricDirection,
+    ValueSource,
+)
 from runguard.comparison.paired import compare_group
-from runguard.domain.models import ExperimentGroup, Run, RunConfig
+from runguard.domain.models import (
+    ExperimentGroup,
+    MetricPoint,
+    MetricSeries,
+    Run,
+    RunConfig,
+)
 from runguard.statistics.bootstrap import BootstrapError, bootstrap_mean
 from runguard.statistics.evidence import EvidenceError, build_paired_evidence
 from runguard.statistics.models import (
@@ -10,6 +21,7 @@ from runguard.statistics.models import (
     EffectSize,
     InsufficientEvidence,
     InsufficientEvidenceReason,
+    LeaveOnePairOutEvidence,
 )
 
 # Ten paired seeds; candidate improves loss on seven seeds, ties on one.
@@ -79,6 +91,33 @@ def test_evidence_uses_direction_aware_improvements() -> None:
     assert evidence.mean_improvement == pytest.approx(expected_mean)
     assert evidence.mean_improvement == pytest.approx(0.0115)
     assert evidence.median_improvement == pytest.approx(0.015)
+
+
+def test_evidence_reports_mean_minus_median() -> None:
+    evidence = build_paired_evidence(_ten_seed_comparison(), random_seed=7)
+
+    # Mean 11.5e-3 sits below median 15e-3 because of the two regressing seeds.
+    assert evidence.mean_minus_median_improvement == pytest.approx(-0.0035)
+
+
+def test_evidence_reports_leave_one_pair_out_reference_values() -> None:
+    evidence = build_paired_evidence(_ten_seed_comparison(), random_seed=7)
+
+    # Removing pair i moves the mean by (mean - x_i) / (n - 1). In 1e-3 units
+    # seeds 3 and 7 (x = -5) both move it by 16.5 / 9, the largest change;
+    # the tie selects the smaller seed.
+    loo = evidence.leave_one_pair_out
+    assert isinstance(loo, LeaveOnePairOutEvidence)
+    assert loo.full_mean == pytest.approx(evidence.mean_improvement)
+    assert [change.seed for change in loo.changes] == list(range(1, 11))
+    assert loo.largest_influence_seed == 3
+
+    seed_3 = loo.changes[2]
+    assert seed_3.baseline_run_id == "baseline-3"
+    assert seed_3.candidate_run_id == "candidate-3"
+    assert seed_3.leave_one_out_mean == pytest.approx(0.001 * 120 / 9)
+    assert seed_3.signed_change == pytest.approx(0.001 * 16.5 / 9)
+    assert loo.changes[8].signed_change == pytest.approx(-0.001 * 13.5 / 9)
 
 
 def test_evidence_counts_strictly_positive_pairs() -> None:
@@ -155,6 +194,8 @@ def test_evidence_reports_insufficient_evidence_for_single_pair() -> None:
     assert (
         evidence.effect_size.reason is InsufficientEvidenceReason.FEWER_THAN_TWO_PAIRS
     )
+    assert isinstance(evidence.leave_one_pair_out, InsufficientEvidence)
+    assert evidence.mean_minus_median_improvement == 0.0
 
 
 def test_evidence_validates_bootstrap_parameters_for_single_pair() -> None:
@@ -193,3 +234,73 @@ def test_evidence_contains_no_release_conclusion() -> None:
     fields = set(evidence.model_dump())
 
     assert not fields & {"decision", "severity", "verdict", "status", "finding"}
+
+
+def _history_comparison(policy: CheckpointPolicy) -> ComparisonResult:
+    histories = {
+        "baseline": [(10, 0.50), (20, 0.45), (30, 0.40)],
+        "candidate": [(10, 0.30), (20, 0.35), (30, 0.45)],
+    }
+    runs = [
+        Run(
+            run_id=f"{variant}-{seed}",
+            variant=variant,
+            seed=seed,
+            config=RunConfig(values={}),
+            metrics=[
+                MetricSeries(
+                    name="val_loss",
+                    points=[
+                        MetricPoint(step=step, value=value + 0.01 * seed)
+                        for step, value in points
+                    ],
+                )
+            ],
+        )
+        for variant, points in histories.items()
+        for seed in (1, 2)
+    ]
+    return compare_group(
+        ExperimentGroup(group_id="history-study", runs=runs),
+        "baseline",
+        "candidate",
+        "val_loss",
+        direction=MetricDirection.LOWER_IS_BETTER,
+        value_source=ValueSource.HISTORY,
+        checkpoint_policy=policy,
+    )
+
+
+def test_summary_evidence_states_no_checkpoint_policy() -> None:
+    evidence = build_paired_evidence(_ten_seed_comparison(), random_seed=7)
+
+    assert evidence.checkpoint_policy is None
+    assert any("no checkpoint selection" in item for item in evidence.limitations)
+
+
+def test_history_evidence_preserves_policy_and_selected_steps() -> None:
+    evidence = build_paired_evidence(
+        _history_comparison(CheckpointPolicy.FINAL), random_seed=7, resamples=100
+    )
+
+    assert evidence.value_source is ValueSource.HISTORY
+    assert evidence.checkpoint_policy is CheckpointPolicy.FINAL
+    assert [(p.baseline_step, p.candidate_step) for p in evidence.pairs] == [
+        (30, 30),
+        (30, 30),
+    ]
+    assert any("'final' checkpoint policy" in item for item in evidence.limitations)
+    assert not any("no checkpoint selection" in item for item in evidence.limitations)
+    assert not any("optimistic" in item for item in evidence.limitations)
+
+
+def test_best_checkpoint_evidence_states_optimism_limitation() -> None:
+    evidence = build_paired_evidence(
+        _history_comparison(CheckpointPolicy.BEST), random_seed=7, resamples=100
+    )
+
+    assert [(p.baseline_step, p.candidate_step) for p in evidence.pairs] == [
+        (30, 10),
+        (30, 10),
+    ]
+    assert any("optimistic" in item for item in evidence.limitations)

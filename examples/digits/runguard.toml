@@ -1,0 +1,6 @@
+# Fewer paired seeds than this can never give a PASS.
+min_seeds = 10
+
+# Largest acceptable average drop, in the metric's own units (0.005 = 0.5
+# points of accuracy). Use 0 to require evidence of an actual improvement.
+max_regression = 0.0

@@ -2,12 +2,14 @@
 
 ## Status
 
-Active
+Active — release candidate for `v0.0.4`.
 
-Implementation has started. The bootstrap reference path, paired effect size,
-positive-pair evidence, and the first structured evidence object are
-implemented. Sensitivity, checkpoint, multi-metric, benchmark, and CLI work
-remain open.
+All planned implementation slices are delivered and every success criterion is
+met locally (see [Success Criteria Audit](#success-criteria-audit)). M3 becomes
+Completed only after the branch passes CI, is merged to `main`, and released.
+`v0.0.4` was never tagged: pull request 32 was merged into
+`feat/effect-size-evidence` instead of `main`, so M3 ships with `v0.1.0`. Trade-offs are tracked in the
+[trade-off register](../architecture/tradeoffs-and-tech-choices.md).
 
 ## Goal
 
@@ -242,6 +244,29 @@ label.
 * The canonical comparison path remains independent of source adapters.
 * `pytest`, `ruff check .`, `mypy src`, and pre-commit checks pass.
 
+## Success Criteria Audit
+
+Audited on 2026-10-30 against the code and tests on the M3 branch.
+
+| Criterion | Status | Evidence |
+| --- | --- | --- |
+| Bootstrap matches a reference within a documented tolerance | Met | `test_bootstrap.py` reference with the same RNG (`abs=1e-12`); `test_scipy_reference.py` against `scipy.stats.bootstrap` within 0.25 SE of the mean |
+| Same input, parameters, and seed give identical output | Met | `test_evidence_is_reproducible`, `test_benchmark_evidence_is_reproducible`; pinned index stream and interval golden tests (D2) |
+| Every benchmark scenario produces the expected evidence | Met | `tests/integration/test_benchmark_scenarios.py`, one test per scenario in `tests/fixtures/benchmarks/README.md` |
+| About ten paired seeds in primary scenarios | Met | All primary benchmark fixtures use seeds 1–10 |
+| Fewer than two pairs give explicit insufficient evidence | Met | `test_evidence_reports_insufficient_evidence_for_single_pair`; CLI golden output for one pair |
+| Leave-one-pair-out identifies the largest influence | Met | `test_sensitivity.py`; every benchmark design has a unique largest influence checked against an exact reference |
+| Mean, median, effect size, and positive rate preserve direction | Met | Lower-is-better evidence and checkpoint tests; benchmark latency and `val_loss` scenarios |
+| Missing runs, values, and pairing problems are visible | Met | Strict `ComparisonError` messages list seeds and run IDs by reason; config differences reported by `compare_run_configs` |
+| Checkpoint values identify policy and step | Met | `ComparisonResult.checkpoint_policy`, per-pair steps, result validator; `test_selection.py`, checkpoint benchmarks |
+| Evidence identifies source runs and reproduction parameters | Met | Pairs keep run IDs and steps; `BootstrapConfig` records statistic, method, level, resamples, and seed |
+| No release conclusions or causal interpretation | Met | Conclusion-field checks in evidence, multi-metric, config, benchmark, and CLI tests |
+| Canonical path independent of source adapters | Met | `test_module_boundaries.py` checks imports of `domain`, `comparison`, and `statistics` |
+| `pytest`, `ruff check .`, `mypy src`, pre-commit pass | Met locally | 176 tests; must also pass in CI before merge |
+
+Assumptions are recorded as statements in each evidence object's
+`limitations` list rather than in a separate field.
+
 ## Risks
 
 ### Small paired sample sizes
@@ -277,19 +302,26 @@ observed differences and avoid claiming causality.
 
 ## Open Questions
 
-The following questions do not block the first statistical slice but must be
-resolved before the related features are considered complete:
+The questions below were resolved on 2026-10-30. Options and trade-offs are
+recorded in the
+[trade-off register](../architecture/tradeoffs-and-tech-choices.md).
 
-* Should the incomplete-pair reporting mode be implemented in M3, or remain a
-  later explicit analysis policy while strict mode is the only supported mode?
-* What exact configuration fields are allowed to differ between baseline and
-  candidate before a comparison is considered incompatible?
-* Should multi-metric conflict detection be exposed in the CLI during M3, or
-  remain an analysis API capability until M4's finding and report model?
-* Should median confidence intervals be added after the mean-based reference
-  implementation is validated?
-* Is percentile bootstrap sufficient for the first release, or is BCa required
-  by a concrete benchmark or user scenario?
+* **Incomplete-pair reporting mode in M3?** No. Strict mode is the only M3
+  mode, and it must list every missing seed. A relaxed mode belongs to the M5
+  missing-data policy. (D4)
+* **Which configuration fields may differ?** M3 does not decide
+  compatibility. It reports the differing configuration keys and values as
+  descriptive evidence; allow-lists belong to M5 policies. (D5)
+* **Multi-metric conflict detection in the CLI?** No. M3 exposes it as an
+  analysis API only. `direction_conflict` is defined solely by opposite signs
+  of the primary and secondary mean improvements, with no threshold, and both
+  full `PairedEvidence` objects are retained. Multi-metric CLI output waits
+  for the M4 report model. (D6)
+* **Median confidence intervals?** Not in `v0.0.4`. Mean-versus-median
+  difference and leave-one-pair-out evidence describe robustness. (D8)
+* **Percentile bootstrap or BCa?** Percentile is sufficient for `v0.0.4` and
+  is documented as a known small-sample limitation. BCa is evaluated only if a
+  benchmark shows materially insufficient coverage. (D8)
 
 ## Planned Issues
 
@@ -316,6 +348,20 @@ M3 is ready to complete when:
 * `CHANGELOG.md` contains the `v0.0.4` entry;
 * the retrospective is complete;
 * the `v0.0.4` release is tagged after the changes are merged to `main`.
+
+Gate status on 2026-10-30:
+
+| Gate item | Status |
+| --- | --- |
+| All success criteria satisfied | Done locally; CI pending |
+| Statistical outputs checked against a reference | Done |
+| Benchmarks demonstrate uncertainty and sensitivity | Done |
+| Evidence preserves provenance and parameters | Done |
+| Known limitations and unresolved policy decisions documented | Done (`CHANGELOG.md`, this specification, trade-off register) |
+| CLI exposes evidence without release conclusions | Done |
+| `CHANGELOG.md` contains the `v0.0.4` entry | Done |
+| Retrospective complete | Done |
+| `v0.0.4` tagged after merge to `main` | Pending: needs PR review, CI, merge, and tag |
 
 ## Decisions Made During Implementation
 
@@ -354,10 +400,124 @@ The following decisions were agreed during M3 planning:
   comparison aggregates, and rejects empty or duplicate-seed pairs.
 * Bootstrap parameters are validated even when fewer than two pairs make the
   interval insufficient evidence, so invalid configuration is never hidden.
+* Mean-versus-median evidence is the signed `mean_minus_median_improvement`
+  value. No skew threshold or label is applied.
+* Leave-one-pair-out sensitivity is calculated for the mean only.
+  `signed_change` is `leave_one_out_mean - full_mean`; every pair's change is
+  retained with its seed and source run IDs.
+* The largest influence is the greatest absolute change, compared exactly.
+  Exact ties select the smallest seed so the result is independent of input
+  order. Near-ties caused by floating-point rounding are not merged; the
+  per-pair values remain available for later interpretation.
+* Fewer than two pairs produce `fewer-than-two-pairs` insufficient evidence for
+  leave-one-pair-out, because no pair remains after removal.
+* Checkpoint values are selected in `comparison` by an explicit value-selection
+  step that records value source, policy, and selected step for each run,
+  instead of adding optional step fields to the summary path. ADR-0004 is
+  updated before implementation. (D1)
+* Bootstrap draws resample indices as `floor(random() * n)` from a seeded
+  `random.Random`, relying only on the `random()` sequence that Python keeps
+  stable across versions, rather than on `random.choices`. (D2)
+* Runtime statistics stay on the Python standard library. SciPy may be added as
+  a development-only reference for tests. (D3)
+* The CLI adds evidence output as text by default and `--format json` marked
+  experimental until M4 introduces schema versioning. (D7)
+* Value source and checkpoint policy are recorded once on `ComparisonResult`
+  because one comparison applies one policy; each pair records the selected
+  `baseline_step` and `candidate_step`. A result validator rejects history
+  results without a policy or steps and summary results with them.
+* Missing history evidence is reported by reason (`metric-not-found`,
+  `ambiguous-series`, `empty-history`, `missing-value`, `no-valid-value`,
+  `non-finite-value`) with the affected run IDs, and fails the comparison
+  under strict mode.
+* Best-checkpoint selection rejects non-finite values because they cannot be
+  ranked. Final and summary values are not checked for finiteness at
+  selection; non-finite values are rejected later by the statistics layer.
+* Best-checkpoint evidence carries an explicit limitation that the selection
+  can be optimistic compared with a checkpoint fixed in advance.
+* `build_multi_metric_evidence` combines existing `PairedEvidence` objects
+  rather than re-running comparisons. Every metric must share the group,
+  variants, and exact `(seed, baseline run, candidate run)` pairs; duplicate
+  metrics are rejected. Metrics may use different value sources or checkpoint
+  policies, and each keeps its own.
+* `direction_conflict` is true only for strictly opposite signs of the primary
+  and secondary mean improvements; a zero mean is not a direction. A separate
+  descriptive `opposing_pair_count` counts pairs with strictly opposite
+  improvement signs and does not affect the flag.
+* `compare_run_configs` describes top-level `RunConfig.values` differences
+  for the pairs of an existing `ComparisonResult`. Values are compared
+  type-sensitively, missing keys are distinguished from explicit `None`, and
+  no compatibility or causal judgment is made. `source_metadata` and nested
+  keys are not compared individually. (D5)
+* Benchmark fixtures are generated by a committed script from designed
+  improvements in units of `1e-3`; designs avoid exact ties in the largest
+  leave-one-out influence so expectations do not depend on rounding.
+* Benchmark point statistics are checked against an exact `Fraction`
+  reference. Bootstrap intervals are checked against `scipy.stats.bootstrap`
+  within 0.25 standard errors of the mean, because SciPy uses a different
+  random generator; the largest observed gap was about 0.16. NumPy and SciPy
+  are development-only dependencies. (D3)
+* The increased-variance scenario is visible only as a large improvement
+  standard deviation and an interval spanning zero; per-variant variance
+  ratios are not part of M3 evidence.
+* `runguard compare` always builds and prints `PairedEvidence` after the M2
+  summary lines, rather than behind an opt-in flag. The bootstrap random seed
+  defaults to `0` and is printed with the interval and in JSON. (D11)
+* `--format json` wraps the evidence with `format` and `stability:
+  experimental` markers. Multi-metric and configuration-difference evidence
+  remain API-only in M3. (D6, D7)
 
 ## Retrospective
 
-To be completed after implementation. It should record which statistical
-assumptions survived reference testing, which benchmark scenarios exposed
-limitations, and which policy or interpretation questions were deferred to M4
-or M5.
+### Assumptions that survived reference testing
+
+* The paired percentile bootstrap agreed exactly with an independent stdlib
+  reference using the same random stream, and with `scipy.stats.bootstrap`
+  within 0.25 standard errors of the mean (largest observed gap about 0.16).
+* Paired `d_z` with the `n - 1` standard deviation matched NumPy and an exact
+  `Fraction` reference in every benchmark design.
+* The closed form `(mean - x_i) / (n - 1)` for leave-one-pair-out changes
+  matched the implementation, which computes leave-one-out means directly.
+* Recalculating every statistic from the stored pairs, instead of trusting
+  comparison aggregates, kept evidence reproducible from its own contents.
+
+### What the benchmarks and references exposed
+
+* `random.choices` is not guaranteed to be stable across Python versions.
+  Deriving indices from `random()` (D2) kept 3.11 results identical while
+  making the reproducibility contract version-independent.
+* Symmetric designs tie the largest leave-one-out influence, and the tie is
+  then decided by floating-point rounding. This happened twice, in a unit
+  fixture and in the checkpoint benchmark, and was found only when the CLI
+  printed the result. Benchmark designs are now checked for unique largest
+  influence with exact arithmetic; the implementation keeps exact comparison
+  with a smallest-seed tie-break.
+* The increased-variance scenario is visible only as a large improvement
+  standard deviation and an interval spanning zero. Paired evidence does not
+  measure each variant's own variance.
+* The single-seed-dominated scenario shows a large mean-minus-median gap and a
+  leave-one-out mean near zero, but M3 deliberately does not label it.
+* The evidence requirements asked for the statistic definition, which was only
+  implicit until the release-gate audit added `BootstrapConfig.statistic`.
+
+### Design changes during M3
+
+* Checkpoint selection required amending ADR-0004 and extending the M2
+  `ComparisonPair` and `ComparisonResult` schemas with steps, value source, and
+  checkpoint policy (D1).
+* Configuration-difference evidence was not in the original planned issues but
+  was needed for the incompatible and confounded benchmark scenarios (D5).
+* `runguard compare` now prints evidence by default, which changed the M2 text
+  output (D11).
+
+### Deferred to M4, M5, or later
+
+* Incomplete-pair analysis mode — M5 missing-data policy (D4).
+* Configuration compatibility allow-lists — M5 policy (D5).
+* Uncertainty-aware metric conflict, outlier or dominance labels, and any
+  thresholds — M4 findings and M5 policies (D6).
+* JSON schema versioning, and CLI output for multi-metric and configuration
+  evidence — M4 report and finding model (D6, D7).
+* Median confidence intervals and BCa — only if benchmarks show insufficient
+  coverage (D8).
+* Writing ADR-0002 and ADR-0003 (D10).

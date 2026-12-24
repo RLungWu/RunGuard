@@ -1,306 +1,172 @@
 # RunGuard
 
-Evidence-based regression testing for machine learning experiments.
+One command that tells you whether a machine learning change can be trusted.
 
-RunGuard is a tool for comparing machine learning experiments across multiple runs, seeds, and configurations. It helps teams determine whether a model change represents a real improvement, an unstable result, or a regression that should block release.
-
-RunGuard connects to experiment tracking systems such as Weights & Biases and MLflow, normalizes their run data into a common representation, performs deterministic statistical analysis, and produces findings that are traceable to the original experiment evidence.
-
-The project is currently in early development.
-
-## Problem
-
-Machine learning teams often compare experiments using dashboards, manually inspected curves, and summary metrics. This process creates several recurring problems:
-
-* Improvements may be driven by a single seed.
-* Baseline and candidate runs may not be directly comparable.
-* Missing runs or incomplete metrics may be silently ignored.
-* Model quality may improve while latency, memory usage, or another important metric regresses.
-* Experiment conclusions are often difficult to reproduce or audit.
-* Natural-language summaries may sound convincing without being supported by sufficient evidence.
-
-Experiment tracking platforms already provide reliable storage, visualization, and run management. RunGuard does not replace those systems. It operates above them by turning experiment data into explicit, testable, and reproducible release decisions.
-
-## Product Definition
-
-RunGuard follows this workflow:
-
-```text
-Experiment sources
-    ↓
-Canonical run normalization
-    ↓
-Comparability validation
-    ↓
-Paired multi-run analysis
-    ↓
-Evidence-backed findings
-    ↓
-Policy evaluation
-    ↓
-Pass / Warn / Fail
+```console
+$ runguard compare --input examples/digits/runs-5-seeds.json \
+    --baseline baseline --candidate wider --metric test_accuracy \
+    --allow-config-diff hidden_units
+WARN: average +0.02222, 4/5 seeds improved, but 5 seeds are not enough evidence (policy requires 10)
 ```
 
-A typical RunGuard report should answer:
+The same change with ten seeds:
 
-1. Are the selected runs comparable?
-2. Are baseline and candidate seeds correctly paired?
-3. What is the estimated effect size?
-4. Is the result stable across seeds?
-5. Is the average result dominated by an outlier?
-6. Did another quality or system metric regress?
-7. What conclusion is supported by the available evidence?
-8. What conclusion is not supported?
-9. Should the candidate pass the configured release policy?
+```console
+$ runguard compare --input examples/digits/runs.json \
+    --baseline baseline --candidate wider --metric test_accuracy \
+    --allow-config-diff hidden_units
+PASS: average +0.02519, 9/10 seeds improved; 95% interval [+0.01537, +0.03389] is above zero
+```
 
-## Example
+These are real training runs on a public dataset, and you can
+[reproduce them](#reproduce-the-example). Only the first line of the output is
+shown here; the evidence behind the verdict follows it.
+
+RunGuard reads baseline and candidate runs from a JSON file, pairs them by
+random seed, and prints Pass, Warn, or Fail with a one-sentence reason. It is
+deliberately conservative: when the data cannot settle the question, it says so
+instead of passing.
+
+## Install
+
+RunGuard needs Python 3.11 or later and is not on PyPI yet.
 
 ```bash
-runguard compare \
-  --input experiments.json \
-  --baseline baseline-v1 \
-  --candidate candidate-v2 \
-  --metric val_f1 \
-  --pair-by seed
-```
-
-Example output:
-
-```text
-Comparison: baseline-v1 → candidate-v2
-Metric: val_f1
-Paired runs: 5
-
-Mean paired difference: +0.018
-Median paired difference: +0.006
-Positive pairs: 3/5
-95% bootstrap confidence interval: [-0.004, 0.037]
-
-Finding: Improvement is not seed-stable
-Severity: Warning
-Evidence strength: Moderate
-
-Supported conclusion:
-The candidate may improve val_f1, but the current evidence is insufficient
-to claim a consistent improvement.
-
-Unsupported conclusion:
-The candidate consistently outperforms the baseline.
-
-Recommended next step:
-Run additional paired seeds using the same dataset, code revision, and
-evaluation configuration.
-```
-
-## Design Principles
-
-### Deterministic findings
-
-Core findings must be produced by deterministic analysis. A language model may later be used to explain structured findings, but it must not create findings, change their severity, or override policy decisions.
-
-### Evidence before interpretation
-
-Every finding must reference the runs, metrics, comparison window, assumptions, and statistical method used to produce it.
-
-### Explicit uncertainty
-
-RunGuard must distinguish between:
-
-* observed evidence;
-* supported interpretation;
-* alternative explanations;
-* missing evidence;
-* unsupported claims.
-
-### Fail loudly
-
-Missing seeds, incompatible configurations, malformed metrics, and incomplete data must not be silently ignored.
-
-### Backend independence
-
-The analysis engine must not depend directly on W&B, MLflow, or another tracking SDK. Each source must convert its data into a shared canonical domain model.
-
-### Narrow scope before broad features
-
-The first stable version focuses on paired multi-seed experiment comparison and regression policies. General root-cause diagnosis, hyperparameter optimization, and conversational agents are outside the initial scope.
-
-## Initial Scope
-
-The first development cycle includes:
-
-* a canonical experiment schema;
-* local JSON experiment ingestion;
-* paired baseline and candidate comparison;
-* seed-aware aggregation;
-* effect size and uncertainty estimation;
-* outlier influence checks;
-* metric regression detection;
-* structured findings;
-* evidence provenance;
-* YAML-based release policies;
-* CLI support;
-* GitHub Actions integration;
-* W&B and MLflow adapters.
-
-## Non-Goals
-
-RunGuard is not intended to:
-
-* replace W&B, MLflow, or another experiment tracker;
-* store model checkpoints or artifacts;
-* provide a full experiment dashboard;
-* automatically optimize hyperparameters;
-* claim causal root causes from observational experiment data;
-* diagnose every possible training failure;
-* execute training jobs;
-* replace expert review;
-* allow a language model to make unverified release decisions.
-
-## Architecture
-
-The intended architecture is a modular monolith:
-
-```text
-Sources
-├── Local JSON
-├── Weights & Biases
-└── MLflow
-
-        ↓
-
-Canonical Domain Model
-├── Run
-├── RunConfig
-├── MetricSeries
-├── ArtifactReference
-└── ExperimentGroup
-
-        ↓
-
-Comparison Engine
-├── Comparability checks
-├── Seed pairing
-├── Effect size
-├── Confidence intervals
-├── Influence analysis
-└── Metric conflict detection
-
-        ↓
-
-Finding Model
-├── Claim
-├── Status
-├── Severity
-├── Evidence
-├── Assumptions
-├── Alternative hypotheses
-├── Missing evidence
-└── Provenance
-
-        ↓
-
-Policy Engine
-├── Pass
-├── Warn
-└── Fail
-
-        ↓
-
-Interfaces
-├── Python API
-├── CLI
-├── HTML or Markdown report
-└── CI integration
-```
-
-## Repository Structure
-
-```text
-runguard/
-├── src/runguard/
-│   ├── domain/
-│   ├── sources/
-│   ├── comparison/
-│   ├── findings/
-│   ├── policies/
-│   └── cli/
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   ├── fixtures/
-│   └── golden/
-├── examples/
-├── benchmarks/
-├── docs/
-│   ├── architecture/
-│   ├── adr/
-│   └── development/
-├── pyproject.toml
-├── README.md
-├── ROADMAP.md
-├── CONTRIBUTING.md
-├── CHANGELOG.md
-└── LICENSE
-```
-
-## Development Standards
-
-The project will use:
-
-* Python type annotations;
-* automated formatting and linting;
-* static type checking;
-* unit, integration, and golden tests;
-* continuous integration;
-* Conventional Commits;
-* issue-based development;
-* pull requests for all non-trivial changes;
-* Architecture Decision Records for important design choices;
-* semantic versioning;
-* documented release gates.
-
-The `main` branch should remain installable and testable at all times.
-
-## Installation
-
-RunGuard is not yet published. During development:
-
-```bash
-git clone https://github.com/<username>/runguard.git
-cd runguard
-python -m venv .venv
+git clone https://github.com/RLungWu/RunGuard.git
+cd RunGuard
+python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e .
 ```
 
-Run the checks:
+## Verdicts
+
+| Verdict | Meaning | Exit code |
+| --- | --- | --- |
+| **PASS** | Enough seeds, and the whole confidence interval is better than the allowed regression | 0 |
+| **WARN** | The evidence does not settle it: too few seeds, or the interval is too wide | 0 |
+| **FAIL** | The average drop is larger than you allow | 1 |
+| error | The comparison itself is invalid | 2 |
+
+FAIL looks at the observed average, so a large drop is blocked even with few
+seeds. If the drop may be noise, the reason says so.
+
+With the default `max_regression = 0`, a PASS is evidence of an improvement.
+With a larger value, a PASS can also mean "not worse than I allow", and the
+reason then says that no improvement was shown.
+
+These situations are errors, never silently skipped:
+
+* the two sides have different seeds, or a seed appears twice;
+* a run has no seed, or its metric value is missing;
+* the configs of a pair differ in a key you did not declare.
+
+Declare the change you are testing with `--allow-config-diff KEY` (repeatable).
+If the runs record no config at all, the output says that it was not checked.
+
+## Thresholds
+
+Pass a small TOML file with `--policy runguard.toml`. Every key is optional;
+unknown keys are errors.
+
+```toml
+min_seeds = 10                      # fewer paired seeds can never PASS
+max_regression = 0.0                # allowed average drop, in the metric's units
+allowed_config_differences = []     # config keys that may always differ
+```
+
+The values above are the defaults. The default of ten seeds comes from a
+[simulation](benchmarks/false_pass_rate.py): when a change has no real effect,
+the interval alone would wrongly pass about 8% of the time with five seeds and
+about 5% with ten. If training sometimes collapses on a rare seed, those rates
+rise to about 18% and 12%. You can lower `min_seeds`, but you accept that risk.
+
+## Input
+
+One JSON file holds all runs. Each run needs an ID, a variant name, a seed, its
+config, and its final metric values:
+
+```json
+{
+  "group_id": "my-experiment",
+  "runs": [
+    {
+      "run_id": "baseline-seed-0",
+      "variant": "baseline",
+      "seed": 0,
+      "config": {"values": {"lr": 0.001}},
+      "metrics": [],
+      "summary_metrics": {"val_f1": 0.81}
+    }
+  ]
+}
+```
+
+`metrics` can hold per-step history instead; see
+[the test fixture](tests/fixtures/canonical-experiment.json) for its layout.
+
+## Options
+
+* `--direction lower-is-better` for metrics such as loss or latency. The
+  default is higher-is-better, so set this for those metrics.
+* `--value-source history --checkpoint {final,best}` compares a checkpoint from
+  metric history instead of the summary value.
+* `--random-seed`, `--confidence-level`, and `--resamples` set the bootstrap;
+  they are always printed with the interval.
+* `--format json` prints the decision, config check, and evidence for scripts. The layout is
+  experimental and may change.
+
+## Use in CI
+
+FAIL and invalid input both return a non-zero exit code, so a plain step is
+enough to block a merge:
+
+```yaml
+- run: >
+    runguard compare --input runs.json --baseline baseline --candidate candidate
+    --metric val_f1 --policy runguard.toml
+```
+
+WARN does not block.
+
+## Reproduce the example
+
+[`examples/digits`](examples/digits) trains small neural networks on the UCI
+handwritten digits data that ships with scikit-learn, so nothing is downloaded.
+Training all 40 runs takes a few seconds on a laptop.
 
 ```bash
+pip install -e ".[examples]"
+python examples/digits/train.py --output runs.json
+runguard compare --input runs.json --baseline baseline --candidate wider \
+  --metric test_accuracy --allow-config-diff hidden_units \
+  --policy examples/digits/runguard.toml
+```
+
+See [its README](examples/digits/README.md) for the other variants, including
+one that fails.
+
+## Limits
+
+* It compares one metric at a time and only pairs runs by seed.
+* It checks the config you record. It cannot see dataset or code changes that
+  are not in the config.
+* The interval is a percentile bootstrap, which is somewhat too narrow for
+  small samples.
+* It reads local JSON only.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
 pytest
 ruff check .
 mypy src
 ```
 
-## Project Status
-
-Current milestone: **M3 — Statistical Evidence Engine**
-
-The immediate target is `v0.0.4`, which will include:
-
-* paired bootstrap confidence intervals;
-* effect size and positive-seed rate;
-* outlier influence and leave-one-pair-out sensitivity analysis;
-* best-checkpoint and final-checkpoint policies;
-* structured evidence objects.
-
-See [ROADMAP.md](ROADMAP.md) for the complete development plan.
-
-## Contributing
-
-The project is not yet ready for external contributions. Contribution guidelines, development setup, and issue templates will be added during M0.
-
-Design discussions and implementation decisions should be documented through GitHub issues, pull requests, and Architecture Decision Records.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and the
+[decision rule ADR](docs/adr/ADR-0005-decision-policy.md).
 
 ## License
 
-License to be selected before the first public release.
+[MIT](LICENSE)
