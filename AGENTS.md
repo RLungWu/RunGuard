@@ -90,6 +90,7 @@ tests/
   fixtures/                 有效、無效與合成實驗資料
   fixtures/benchmarks/      十組 seed benchmark fixtures、generator 與設計說明
 examples/digits/            公開資料集的多 seed 範例與已提交的 runs
+examples/mario/             Mario DQN case study 的訓練程式；尚無正式結果
 benchmarks/                 `min_seeds` 預設值的誤判率模擬
 docs/
   milestones/               詳細範圍、驗收、決策與回顧
